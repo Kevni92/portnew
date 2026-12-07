@@ -48,3 +48,15 @@ Die Detailansicht verwendet die gemeinfreien Land- und Seepolygone im Maßstab 1
 ## Gestaltung vor IJmuiden und in Amsterdam
 
 Die Nahansicht zeigt die für die Nordseeküste bei IJmuiden typischen [Sandstrände](https://www.ijmuiden.nl/en/beach/) und [Dünen](https://www.iamsterdam.com/en/explore/area/water-history/cycleseeing-route) als stilisierte Materialien entlang der Vektorküste. Strandbreite, Brandung und Felder sind prozedural gestaltet. Das Amsterdamer Hafenviertel ist eine kleine stilisierte Szene mit eigener Geometrie. Sie ist von den Geodaten und der späteren Navigation getrennt.
+
+## Küstenstufen, Regionalfarben und Flüsse
+
+| Eingabe | SHA-256 |
+|---|---|
+| [GSHHG 2.3.7](https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip) | `8dbbe7e071e77e9e75f2d639239099ebca8d5c16d6a07df8169729d49f15cf41` |
+| [Natural Earth 1:10 Mio. Rivers 5.0.0](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_rivers_lake_centerlines.zip) | `ded71b01870855ccfe19b51f2ec14c9bb48fae23c0e9f3c11974d426433b5c38` |
+| [NASA Blue Marble Juli 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/) | `dea8b4dc8a4f93f5f8bce0c8c85a508a178e7901e9ed8e6bf86e6ce7ef6d61e2` |
+
+Nach dem Detailimport erzeugt `python -B tools/build_geography_layers.py --cache /pfad/zum/geodaten-cache` die neuen Ebenen. Das Skript verwendet außerdem NOAA ETOPO und die vorhandene `world-albedo-detail.webp`. Die Küstenpakete teilen die hochauflösende GSHHG-Stufe in sechs Längengradbänder ab 60° Süd und ergänzen die feinste Stufe in Teilen Westeuropas und am unteren Hudson. Die Küsten sind eine geografische Annäherung an 1650. Die NASA-Farben im Welt- und Iberienraster und die daraus abgeleitete Waldwahrscheinlichkeit sind moderne Bilddaten. Felder, Waldgruppen und die Wellenoberfläche sind stilisiert.
+
+Die Flusslinien bilden den geografischen Verlauf ab. Linienbreite und Wassertiefe sind spielerische Modellwerte. Die geplanten Binnenrouten und ihre Tiefgangsgrenzen stehen in [inland-waterways.ts](../src/data/inland-waterways.ts). [Geschichte der Rheinschifffahrt](https://www.ccr-zkr.org/11010100-en.html)

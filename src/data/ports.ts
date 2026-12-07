@@ -549,4 +549,24 @@ export const historicalPorts: readonly HistoricalPort[] = [
     waterAccess: 'Flusshafen nahe der Sunda-Straße',
     sourceUrl: 'https://ejournal.brin.go.id/jmb/article/view/9306',
   }),
+  ...([
+    ['dordrecht', 'Dordrecht', 51.817, 4.665, 2, 1220, 'Niederländische Republik', 'Merwede und Oude Maas im Rhein-Maas-Delta', 'Holz, Getreide und Wein'],
+    ['wesel', 'Wesel', 51.653, 6.612, 1, 1241, 'Herzogtum Kleve', 'Rhein nahe der Lippemündung', 'Getreide und Textilien'],
+    ['cologne', 'Köln', 50.938, 6.965, 2, 50, 'Freie Reichsstadt Köln', 'Rhein am Altstadtufer und Niederrheinhandel', 'Wein, Tuch und Metallwaren'],
+    ['koblenz', 'Koblenz', 50.361, 7.606, 1, 1018, 'Kurtrier', 'Rhein an der Moselmündung', 'Wein und Getreide'],
+    ['mainz', 'Mainz', 50.000, 8.277, 2, 100, 'Kurmainz', 'Rhein gegenüber der Mainmündung', 'Wein, Getreide und Tuch'],
+    ['regensburg', 'Regensburg', 49.022, 12.101, 2, 1245, 'Freie Reichsstadt Regensburg', 'Donau und Steinerne Brücke', 'Salz, Getreide und Tuch'],
+    ['passau', 'Passau', 48.575, 13.466, 1, 739, 'Hochstift Passau', 'Donau an den Mündungen von Inn und Ilz', 'Salz, Holz und Getreide'],
+    ['linz', 'Linz', 48.308, 14.291, 1, 1236, 'Österreich ob der Enns', 'Donau am Linzer Stadtarm', 'Salz, Holz und Eisen'],
+    ['vienna', 'Wien', 48.212, 16.371, 2, 1221, 'Habsburgermonarchie', 'Historischer Wiener Arm der Donau und Umschlag zur Stadt', 'Wein, Getreide und Tuch'],
+    ['pressburg', 'Pressburg', 48.139, 17.105, 1, 1291, 'Königreich Ungarn unter den Habsburgern', 'Donau am Pressburger Stadtgebiet', 'Getreide, Wein und Holz'],
+  ] as const).map(([id, name, latitude, longitude, importance, establishedBy, tradeArea, waterAccess, products], index) => seed({
+    id, name, region: 'Europa', latitude, longitude, importance, establishedBy, tradeArea, waterAccess,
+    climate: 'gemäßigt',
+    hinterland: index < 5 ? 'Rheinischer Binnenhandel' : 'Donauhandel und regionales Hinterland',
+    productionPotential: [products, 'Flussumschlag'],
+    sourceUrl: id === 'vienna' ? 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4811290/'
+      : index < 5 ? 'https://etheses.lse.ac.uk/3474/1/Yao_Constructing_the_Ideal_River.pdf#page=71'
+        : 'https://www.europeana.eu/en/exhibitions/the-danube-connecting-europe/travelling-the-danube',
+  })),
 ];

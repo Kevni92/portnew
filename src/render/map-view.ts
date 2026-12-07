@@ -2,7 +2,7 @@ export const earthRadiusKm = 6371;
 export const overviewSpanKm = 9800;
 export const minimumSpanKm = 0.35;
 export const maximumSpanKm = 16500;
-export const terrainSpanKm = 1500;
+export const terrainSpanKm = 2300;
 
 const radiansPerDegree = Math.PI / 180;
 const minimumCameraAltitude = 0.012;

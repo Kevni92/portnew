@@ -14,8 +14,10 @@ import {
 import type { Texture } from 'three';
 import type { HistoricalPort } from '../data/ports';
 import { createAmsterdamScene } from './amsterdam-scene';
-import { loadCoastAtlas } from './coast-detail';
+import { detailFiles, loadCoastAtlas } from './coast-detail';
+import type { CoastAtlas, CoastLayers } from './coast-detail';
 import { facesCamera, geographicPosition } from './coordinates';
+import { createForest } from './forest-detail';
 import { bindMapInput } from './map-input';
 import {
   cameraFrame, detailBounds, overviewSpanKm, panView, terrainSpanKm, zoomSpan,
@@ -23,10 +25,12 @@ import {
 import type { GeoBounds, MapView } from './map-view';
 import { createNearTerrain } from './near-terrain';
 import { createPortLayer } from './port-layer';
+import { loadRivers } from './river-overlay';
+import type { RiverLine } from './river-overlay';
 import { createShipPreview, previewLocation } from './ship-preview';
 import { createAtmosphere, paintSpace } from './space';
 import { applySurfaceLook } from './surface-look';
-import type { SurfaceClock } from './surface-look';
+import type { SurfaceClock, SurfaceTextures } from './surface-look';
 
 const assets = `${import.meta.env.BASE_URL}geography/`;
 const overview: MapView = { latitude: 31, longitude: -23, spanKm: overviewSpanKm };
@@ -83,6 +87,14 @@ export async function mountGlobe(options: GlobeOptions) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const clock: SurfaceClock = { seconds: { value: 0 }, span: { value: overviewSpanKm } };
   const atmosphere = createAtmosphere();
+  const surface: SurfaceTextures = {
+    waveSlopes: { value: landMask.value },
+    woodCover: { value: landMask.value },
+    iberiaColor: { value: landMask.value },
+    iberiaReady: { value: 0 },
+    waveReady: { value: 0 },
+    coverReady: { value: 0 },
+  };
   const camera = new PerspectiveCamera(38, 1, 0.015, 20);
   const earth = new Mesh(
     new SphereGeometry(1, 192, 96),
@@ -94,14 +106,15 @@ export async function mountGlobe(options: GlobeOptions) {
       specular: '#0a1215',
     }),
   );
-  applySurfaceLook(earth.material, landMask.value, clock);
-  const terrain = createNearTerrain(albedo.value, elevation.value, landMask.value, clock);
+  applySurfaceLook(earth.material, landMask.value, clock, surface);
+  const terrain = createNearTerrain(albedo.value, elevation.value, landMask.value, clock, surface);
   const sunlight = new DirectionalLight('#fff1d2', 1.22);
   sunlight.position.set(1.7, 2.8, 1.5);
   const markers = createPortLayer(ports, labels, onSelect);
   const ship = createShipPreview();
   const town = createAmsterdamScene();
-  scene.add(earth, terrain.mesh, atmosphere, markers.group, ship.mesh, town,
+  const forest = createForest(elevation.value);
+  scene.add(earth, terrain.mesh, atmosphere, markers.group, ship.mesh, town, forest.mesh,
     new AmbientLight('#e7efff', 1.06), sunlight);
 
   let selectedId = options.selectedId;
@@ -116,22 +129,32 @@ export async function mountGlobe(options: GlobeOptions) {
   let renderedPixelRatio = 0;
   let bounds: GeoBounds | undefined;
   let coastState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+  const high = new Map<number, CoastAtlas>();
+  const full = new Map<'hudson' | 'europe', CoastAtlas>();
+  const coastLayers: CoastLayers = { high, full };
+  const coastlineRequests = new Set<string>();
+  let rivers: readonly RiverLine[] = [];
+  let layerZoomKey = '';
   let detailLoaded = false;
+  let foliageRequested = false;
+  let wavesRequested = false;
+  let riversRequested = false;
+  let iberiaRequested = false;
 
   function requestDetails(): void {
-    if (!detailLoaded && view.spanKm < 3800 && renderer.capabilities.maxTextureSize >= 8192) {
+    if (!detailLoaded && view.spanKm < 4900 && renderer.capabilities.maxTextureSize >= 8192) {
       detailLoaded = true;
-      void loader.loadAsync(`${assets}world-albedo-detail.webp`).then((texture) => {
+      void loader.loadAsync(`${assets}world-regional-color.webp`).then((texture) => {
         configureColor(texture);
         earth.material.map = texture;
         terrain.mesh.material.map = texture;
         invalidate();
       }).catch(() => { /* The base color still covers the same area. */ });
     }
-    if (coastState === 'idle' && view.spanKm < 2800) {
+    if (coastState === 'idle' && view.spanKm < 3600) {
       coastState = 'loading';
       void loadCoastAtlas(`${assets}world-coast.pnc`).then((atlas) => {
-        terrain.setCoast(atlas);
+        coastLayers.base = atlas;
         coastState = 'ready';
         bounds = undefined;
         invalidate();
@@ -140,6 +163,55 @@ export async function mountGlobe(options: GlobeOptions) {
         invalidate();
       });
     }
+    if (!iberiaRequested && view.spanKm < 3000 && view.latitude >= 23 && view.latitude <= 53
+      && view.longitude >= -21 && view.longitude <= 21) {
+      iberiaRequested = true;
+      void loader.loadAsync(`${assets}iberia-regional.webp`).then((texture) => {
+        texture.colorSpace = SRGBColorSpace;
+        texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+        surface.iberiaColor.value = texture;
+        surface.iberiaReady.value = 1;
+        invalidate();
+      }).catch(() => { /* The global imagery covers the same area. */ });
+    }
+    if (!riversRequested && view.spanKm < 2600) {
+      riversRequested = true;
+      void loadRivers(`${assets}rivers.pnr`).then((data) => {
+        rivers = data;
+        bounds = undefined;
+        invalidate();
+      }).catch(() => { /* The coastline remains available while the river layer is unavailable. */ });
+    }
+    if (!foliageRequested && view.spanKm < 3400) {
+      foliageRequested = true;
+      void loader.loadAsync(`${assets}world-woodland.webp`).then((texture) => {
+        texture.wrapS = RepeatWrapping;
+        surface.woodCover.value = texture;
+        surface.coverReady.value = 1;
+        forest.setCover(texture);
+        bounds = undefined;
+        invalidate();
+      }).catch(() => { /* Surface shades are still present in the base map. */ });
+    }
+    if (!wavesRequested && view.spanKm < 225) {
+      wavesRequested = true;
+      void loader.loadAsync(`${assets}wave-slopes.png`).then((texture) => {
+        texture.wrapS = texture.wrapT = RepeatWrapping;
+        surface.waveSlopes.value = texture;
+        surface.waveReady.value = 1;
+        invalidate();
+      }).catch(() => { /* The ocean palette also works without wave maps. */ });
+    }
+  }
+
+  function requestCoastDetail(name: string, receive: (atlas: CoastAtlas) => void): void {
+    if (coastlineRequests.has(name)) return;
+    coastlineRequests.add(name);
+    void loadCoastAtlas(`${assets}${name}.pnc`).then((atlas) => {
+      receive(atlas);
+      bounds = undefined;
+      invalidate();
+    }).catch(() => { /* Keep the coarser tile for this area on a failed request. */ });
   }
 
   function updateView(): void {
@@ -173,9 +245,19 @@ export async function mountGlobe(options: GlobeOptions) {
     earth.visible = !terrain.mesh.visible;
     if (terrain.mesh.visible) {
       const nextBounds = detailBounds(view, width, height, bounds);
-      if (nextBounds !== bounds) {
-        terrain.update(nextBounds);
+      const files = detailFiles(nextBounds, view.spanKm);
+      for (const id of files.high) requestCoastDetail(`shore-${id}`, (atlas) => { high.set(id, atlas); });
+      for (const id of files.full) requestCoastDetail(`shore-full-${id}`, (atlas) => { full.set(id, atlas); });
+      const nextZoomKey = [2100, 1000, 650, 420, 140, 7].map((limit) => Number(view.spanKm <= limit)).join('');
+      if (nextBounds !== bounds || nextZoomKey !== layerZoomKey) {
+        terrain.update(nextBounds, view.spanKm, coastLayers, rivers);
+        if (view.spanKm <= 7 && surface.coverReady.value) {
+          const mask = terrain.sampleMask();
+          if (mask) forest.update(nextBounds, mask);
+          else forest.mesh.count = 0;
+        }
         bounds = nextBounds;
+        layerZoomKey = nextZoomKey;
       }
     }
 
@@ -187,6 +269,7 @@ export async function mountGlobe(options: GlobeOptions) {
 
     ship.mesh.visible = view.spanKm <= 55 && inFrame(ship.mesh.position);
     town.visible = view.spanKm <= 7 && inFrame(town.position, 2.8);
+    forest.mesh.visible = view.spanKm <= 7;
     atmosphere.visible = view.spanKm >= 3700;
     atmosphere.material.uniforms.strength!.value = Math.min(1, (view.spanKm - 3700) / 2800);
     clock.span.value = view.spanKm;
@@ -198,7 +281,7 @@ export async function mountGlobe(options: GlobeOptions) {
   }
 
   function shouldAnimate(): boolean {
-    return view.spanKm < 140 && !reducedMotion.matches && !document.hidden;
+    return view.spanKm < 190 && !reducedMotion.matches && !document.hidden;
   }
 
   function draw(timestamp: number): void {
