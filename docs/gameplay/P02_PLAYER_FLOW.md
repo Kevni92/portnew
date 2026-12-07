@@ -1,6 +1,8 @@
 # P02 — Spielstart, Bedienung, manueller Handel und Abnahme
 Version 0.1 · Ergänzt [Markt und Wirtschaft](P02_ECONOMY.md) · Issue #3
 
+Numerische Parameter: [BALANCING.md](BALANCING.md). Phasenübergreifende Zustandsverträge und Abnahme: [MECHANIC_DEPENDENCIES.md](MECHANIC_DEPENDENCIES.md), [SIMULATION_SCENARIOS.md](SIMULATION_SCENARIOS.md).
+
 ## 1. Was der Spieler erreichen soll
 In den ersten 5–10 realen Minuten soll ein neuer Spieler verstehen, warum Preise zwischen Orten variieren, eine erste Ladung kaufen, ein anderes Ziel auswählen, dort verkaufen und den Gewinn beurteilen. Diese Zeit ist ein Designziel, kein garantierter Benchmark. Keine automatische Geschenkware, kein Skriptgewinn, keine künstliche Level-Hürde. Die bestehende Weltkarte bleibt das Hauptfenster; P02 soll sie um funktionierenden Handel ergänzen, nicht die Geografie neu implementieren.
 
@@ -22,14 +24,7 @@ Bei Ausführung nur einmal buchen (Button während ausstehendem Befehl sperren).
 ## 3. P02-Testverbindungen und Abgrenzung zu P03
 Der P02-Schnitt soll den Handelskreislauf spielbar machen, obwohl echte Seerouten, Wind und Navigation erst P03 kommen. Bis dahin explizit als „Vereinfachte Überfahrt (P02)“ beschriftete feste bidirektionale Verbindungen, keine beliebige Teleportation und keine gerenderte Linie quer über Land. Keine optische Positionsinterpolation als echte Navigation behaupten. Die bestehenden historischen Hafenmarker sind weiterhin inspizierbar.
 
-| Verbindung | Dauer pro Richtung | Einmalig bezahlte Fahrtkosten |
-|---|---:|---:|
-| Amsterdam – Rotterdam | 1 Tag | 3 G |
-| Amsterdam – London | 4 Tage | 12 G |
-| Amsterdam – Hamburg | 3 Tage | 9 G |
-| Hamburg – Kopenhagen | 4 Tage | 12 G |
-| Kopenhagen – Danzig | 3 Tage | 9 G |
-| London – Bordeaux | 8 Tage | 24 G |
+Die verbindliche Verbindungstabelle steht in [BALANCING, B-04](BALANCING.md#b-04--vereinfachte-p02-überfahrten).
 
 Diese Zeiten sind Spielparameter für P02, keine historisch vermessenen Routen. Die Schaltfläche „Überfahrt planen“ zeigt nur zulässige Ziele vom aktuellen Hafen, Dauer, Kosten (3 G pro Tag für diese vereinfachte Reise) und Ankunftszeit. Abfahrt nur nach Bestätigung, bei Hafenstatus und ausreichendem Bargeld; Kosten sofort einmalig buchen, verbleibende Spielstunden speichern, Status unterwegs. Kein Markt- oder Lagerhandel unterwegs, kein Reiseabbruch und keine Zieländerung in P02 (P03 definiert das). Die Uhr bleibt bei Abfahrt auf der gewählten Geschwindigkeit, also bei Pause auch weiter pausiert; ein Hinweis erklärt das. Während der Reise werden Märkte täglich weiter simuliert. Bei Erreichen der Zielstunde wird der Hafenstatus gesetzt, Log-Eintrag erzeugt; kein automatischer Kauf/Verkauf. Die Karte darf auf den Zielhafen fokussieren, muss nicht. Keine zusätzliche Tagesgebühr oder versteckte Kosten beim Anlegen, Besatzungsversorgung und Verschleiß folgen P03.
 

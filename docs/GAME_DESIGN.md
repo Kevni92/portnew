@@ -1,5 +1,7 @@
 # Game Design — Portnew v0.1
 
+Dieses Dokument beschreibt die Spielvision. Verbindliche phasenbezogene Details und systemübergreifende Regeln stehen im [Gameplay-Index](gameplay/README.md). Insbesondere P02-Übergangsregeln und zentral gepflegte Balanceparameter haben innerhalb ihrer Phase Vorrang vor den allgemeinen Beispielen hier. Neue Mechaniken werden nach dem [Designprozess](gameplay/DESIGN_PROCESS.md) ausgearbeitet.
+
 ## Vision und Rahmen
 Globale Wirtschaftssimulation im Stil von Port Royale/Patrizier, eigenständige Umsetzung und keine Übernahme geschützter Inhalte. Start 1. Januar 1650; fiktive alternative Wirtschaftsentwicklung ab dann. Echte geografische Erde, stilisiertes Relief und historisch plausible Siedlungen, keine militärische Simulation. Spieler ohne Nationalitätspflicht, kein Seekampf. Nationen als historische Metadaten mit Häfen/Handelsräumen, allenfalls einfache Abgaben/Marktzugang; keine Diplomatie als Hauptsystem. Fortschreitende Kolonialisierung im zeitlichen Modell, indigene Gesellschaften sind nicht leere Gebiete.
 

@@ -1,6 +1,8 @@
 # P02 — Markt, Waren, Geld und Verbrauch
 Version 0.1 · Spezifikation für den ersten spielbaren Wirtschaftsprototyp · Issue #3
 
+Die numerischen Parameter werden zentral in [BALANCING.md](BALANCING.md) gepflegt. Wiederholte Zahlen in Formeln und Beispielen beschreiben den aktuellen Stand; bei einer Änderung müssen sie zusammen aktualisiert werden. Übergreifende Invarianten: [SIMULATION_RULES.md](SIMULATION_RULES.md). Die Designrechnung S01–S03 steht in [SIMULATION_SCENARIOS.md](SIMULATION_SCENARIOS.md).
+
 ## 1. Spielerlebnis
 Der Spieler soll einen Preisunterschied erkennen, Fracht einkaufen, Kapital binden, sie anderswo verkaufen und den tatsächlichen Gewinn nachvollziehen. Der Markt reagiert auf die gehandelte Menge. Eine Ware ist nicht beliebig verfügbar; eine große Lieferung drückt den Absatzpreis. Knappheit entsteht auch ohne Spieler durch täglichen Verbrauch. Die Welt ist nicht auf den Spieler zugeschnitten: alle 62 Startorte erhalten eigene Märkte. Für den ersten Prototyp sind keine Nationenboni, Kredite, Steuern, NPC-Flotten oder komplexen Produktionsgebäude notwendig. P03–P06 ergänzen diese Systeme, ohne den Handelsvertrag zu ändern.
 
@@ -15,31 +17,14 @@ Der Spieler soll einen Preisunterschied erkennen, Fracht einkaufen, Kapital bind
 ## 3. Startkatalog
 Die nachstehenden Werte sind konkrete Balance-Startwerte, keine historischen Preisangaben. Nachfrage in kg je 1.000 Einwohner pro Spieltag; getrennt nach aggregierten Haushaltsschichten. Handels- und Gewerbebedarf ist eine weitere Rate für den gesamten Ort. Normale Kauf-/Verkaufsregeln sind für jede Ware identisch.
 
-| ID | Name | Basis G/100 kg | Grund/Handwerk/Wohlhabend/Elite (kg/1.000/Tag) | Gewerbe (kg/1.000/Tag) |
-|---|---|---:|---|---:|
-| grain | Getreide | 3 | 450 / 400 / 350 / 300 | 0 |
-| rice | Reis | 4 | 220 / 200 / 180 / 150 | 0 |
-| fish | Fisch (konserviert) | 5 | 100 / 120 / 140 / 160 | 0 |
-| salt | Salz | 3 | 15 / 20 / 25 / 30 | 15 |
-| timber | Holz | 5 | 20 / 30 / 40 / 60 | 100 |
-| iron | Eisen | 9 | 1 / 3 / 5 / 8 | 40 |
-| wool | Wolle | 8 | 2 / 4 / 6 / 8 | 40 |
-| textiles | Tuch | 12 | 12 / 20 / 40 / 68 | 0 |
-| wine | Wein | 10 | 5 / 15 / 40 / 100 | 0 |
-| sugar | Zucker | 16 | 2 / 5 / 20 / 60 | 0 |
-| spices | Gewürze (Sammelgut P02) | 28 | 0 / 1 / 5 / 18 | 0 |
-| tools | Werkzeuge | 14 | 2 / 5 / 8 / 12 | 25 |
+Der verbindliche Warenkatalog mit Basispreisen und Bedarfsraten steht in [BALANCING, B-02](BALANCING.md#b-02--waren-und-bevölkerungsbedarf-p02).
 
 P04 erweitert den Katalog um einzelne Gewürze, Baumwolle, Rohstoffe, verarbeitete Waren usw. P02-Sammelgut 'spices' später durch nachvollziehbare Migration aufteilen, nicht still löschen. 'luxury' aus dem historischen Hafenkatalog ist kein eigener Waren-ID im P02-Markt. Konservierter Fisch ist in P02 nicht verderblich; Verderb ist eine spätere Regel. Basispreise gelten weltweit nur als Referenz, nicht als fester Marktpreis.
 
 ## 4. Städte, Kaufkraft und Nachfrage
 Der vorhandene Katalog enthält 62 Orte und grobe historische Metadaten. Die folgenden Bevölkerungszahlen sind getrennte, reproduzierbare Spielwerte. Bedeutung 1/2/3 ergibt 1.000/5.000/20.000 modellierte Einwohner. Die Bevölkerung ist in P02 statisch; tatsächliche historische Einwohnerzahlen werden nicht aus Beschreibungstexten geparst. Keine Behauptung, die Werte seien historische Stadtgrößen.
 
-| Stadtklasse | Grundbevölkerung | Handwerk | Wohlhabend | Elite |
-|---|---:|---:|---:|---:|
-| 1 | 75% | 20% | 4% | 1% |
-| 2 | 65% | 25% | 8% | 2% |
-| 3 | 50% | 30% | 15% | 5% |
+Bevölkerungsanteile und Modellgrößen: [BALANCING, B-02](BALANCING.md#b-02--waren-und-bevölkerungsbedarf-p02).
 
 Für jede Ware: gewichteter Bedarf = Summe aus Gruppenbevölkerung × jeweiliger Rate / 1.000, zuzüglich Gewerberate × Gesamtbevölkerung / 1.000. Die regionale Modifikation betrifft die gewichtete Haushaltsrate, nicht den Gewerbeanteil. Europa: Getreide 100%, Reis 10%. Amerika: Getreide 80%, Reis 25%. Afrika: Getreide 50%, Reis 80%. Asien: Getreide 30%, Reis 150%. Andere Waren zunächst 100%; P04 differenziert genauer nach Klima und Einkommen. Diese Prozente sind abstrahierte Spielwerte, keine ethnischen oder historischen Aussagen.
 
@@ -54,18 +39,7 @@ Jeder Markt führt alle 12 Waren, auch wenn Lagerbestand oder Absatz null sind. 
 
 Startbestand S = floor(T × Faktor). Ohne Override Faktor 1,0. Knapp = 0,45; Überschuss = 2,0. Die Faktoren definieren Start- und nicht Mindestbestände. Die alten 'startingStock'-Gruppen sind Modellmetadaten aus P01, nicht zusätzliche Spielinventare; nicht doppelt einbuchen. Die UI muss echte Bestände zeigen, sobald P02 angebunden ist.
 
-| Hafen/Region | Faktor 2,0 (Startüberschuss) | Faktor 0,45 (Startknappheit) |
-|---|---|---|
-| Europa | Getreide, Wolle | Reis, Zucker, Gewürze |
-| Amerika | Holz, Zucker | Eisen, Werkzeuge, Tuch |
-| Afrika | Salz, Holz | Tuch, Eisen, Werkzeuge |
-| Asien | Reis, Gewürze, Tuch | Wein, Werkzeuge |
-| Amsterdam (zusätzlich/Override) | Tuch, Holz | Zucker, Gewürze |
-| London (Override) | Wolle | Tuch |
-| Danzig, Riga | Getreide, Holz | Wein |
-| Stockholm | Eisen, Holz | Tuch |
-| Bordeaux, Nantes, Lissabon, Cádiz | Wein | Tuch |
-| Bridgetown, Recife, Salvador | Zucker | Tuch, Werkzeuge |
+Die verbindlichen Startbestandsfaktoren und Hafen-/Region-Overrides stehen in [BALANCING, B-03](BALANCING.md#b-03--marktparameter-p02).
 
 Die vier Regionseinträge werden zuerst angewandt, danach die benannten Ausnahmen (stabile Hafen-ID zuordnen). Andere Güter bleiben bei 1,0. Zucker- und Tuch-Überhang außerhalb belegter Erzeugungsorte ist ein Startlager-/Handelsbestand, nicht automatisch ein Produktionsrecht. Vorübergehend aggregierte Regionen dienen dem Spielbalancing; genauere Quellen/Produktionsstandorte P04.
 
