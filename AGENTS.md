@@ -1,0 +1,14 @@
+# Portnew — verbindliche Agentenanweisungen
+
+Der Nutzer beauftragt die vollständige eigenständige Entwicklung des Browserprototyps. Keine Rückfragen für reversible technische oder gestalterische Entscheidungen. Referenzen: docs/GAME_DESIGN.md, docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/AUTOPILOT.md und docs/SOURCES.md. Diese Dokumente sind zusammen mit Issues und dem tatsächlichen main-Stand das dauerhafte Gedächtnis. Lies sie vor jeder neuen Aufgabe; aktualisiere sie bei Änderungen. Deutsch für UI und Projektdokumentation, englische Code-Bezeichner.
+
+## Arbeitsablauf
+1. main und offene PRs/Issues prüfen, offene CI-Fehler zuerst beheben. Das nächste noch nicht abgeschlossene Paket gemäß ROADMAP wählen. Einen aktiven Implementierungs-PR gleichzeitig.
+2. Feature-Branch vom aktuellen main, kleine kohärente Commits; vorhandene Arbeit erhalten. Keine ungefragte Abhängigkeit von kostenpflichtigen Diensten. Keine Secrets in Code, Logs oder Prompts.
+3. Implementieren statt bloß TODOs anzulegen. Tests für Invarianten und wichtige Übergänge, keine redundanten UI-Tests. npm ci, npm run check, npm test, npm run build (nach Bootstrap). Kurze Browser-Smoke-Prüfung bei UI-Änderungen.
+4. PR mit Issue-Referenz, Änderungen, Testresultaten, bekannten Einschränkungen. CI prüfen; bei Fehler Logs auswerten, reparieren und erneut prüfen. Nur bei tatsächlich grünen relevanten Checks und aktuellem Head mergen; niemals Checks umgehen. Falls externe Freigabe nötig, dokumentieren und andere nicht konfliktträchtige Arbeiten vorbereiten.
+5. ROADMAP und docs/STATUS.md atomar mit dem Arbeitsstand aktualisieren (fertig, nächster Schritt, SHA/PR, offene Fehler); keine Funktion ohne Nachweis als fertig markieren. Issue nach verifiziertem Merge abschließen. Main jederzeit buildbar halten.
+6. Ende erst bei Abnahme P07, nicht bei bloßer Planung. Jeder neue Lauf setzt aus dem Repository fort; kein Chatverlauf erforderlich. Keine künstliche Fortschrittsanzeige, keine Scheinfeatures, keine leeren Fallbacks als fertig melden.
+
+## Architekturregeln
+TypeScript strict. Simulation unabhängig von Browser/Three.js/DOM/IndexedDB, deterministisch und per Command-API. Rendering liest Snapshots. Einheiten explizit, Mengen/Geld integer oder Fixed Point; keine negativen Lagerstände, keine doppelte Verbuchung. Data-driven Kataloge, typisierte IDs. Keine unkontrollierten Math.random/Date.now im Kern. Keine Game-Engine außer Three.js nötig. UI mit HTML/CSS, barrierearm. Assets lokal und mit Lizenz/Quellen nachweisbar. Keine neuzeitlichen Grenzen als historische darstellen. Kein Seekampf, keine politischen Spielerpflichten, kein Multiplayer-Backend in v0.1. Menschen nicht als normale Warenstapel modellieren; historische Versklavung mit dokumentierter Gewalt, eigenem Personen-/Arbeitsstatus und freien Alternativen.
