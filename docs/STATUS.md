@@ -17,3 +17,5 @@ Die Darstellung historischer Landstraßen wurde entfernt. Handel und Navigation 
 Als Nächstes folgt [P02](https://github.com/Kevni92/portnew/issues/3) mit Simulationskern, Spieluhr und manuellem Handel.
 
 Die Detailwartezeit wurde weiter bearbeitet: Küsten außerhalb des Ausschnitts werden vor dem Zeichnen beschnitten, kommende Detaildateien vorab geladen und fertige Zwischenstände beim Zoomen angezeigt. Playwright/Chromium mit Software-WebGL: Schiffsansicht und acht schnelle Zoomschritte ohne JavaScriptfehler geprüft. Isolierter Nahzoom-Maskentest: zuvor ca. 680 ms, danach 270–475 ms; UI-Gesamtzeiten lagen in beiden Versionen bei etwa 1–1,6 s und belegen noch keine Beschleunigung der gesamten Darstellung.
+
+Ufergestaltung: Gauß-/Chaikin-Glättung begrenzt die treppenförmigen Quellkonturen, ortsfestes Domain Warping variiert die Strandbreite. Sand und Brandung blenden abhängig von Zoom und Maskenauflösung allmählich aus. Prüfung umfasst Typcheck, Tests, Build und Playwright-Screenshots im Hochformat über mehrere Zoomstufen.

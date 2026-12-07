@@ -21,7 +21,7 @@ describe('Küstenmaske im Worker', () => {
     await import('../src/render/terrain-mask-worker');
     scope.onmessage!({ data: { id: 8, spanKm: 1500, assets: '/geography/', bounds: { west: 0, east: 20, south: 40, north: 55 } } });
     await vi.waitFor(() => expect(postMessage).toHaveBeenCalled());
-    expect(postMessage).toHaveBeenCalledWith({ id: 8, bitmap, distanceReady: false }, [bitmap]);
+    expect(postMessage).toHaveBeenCalledWith({ id: 8, bitmap, distanceReady: false, texelMeters: expect.any(Number) }, [bitmap]);
     expect(createBitmap).toHaveBeenCalledWith(expect.anything(), { imageOrientation: 'flipY' });
   });
 });

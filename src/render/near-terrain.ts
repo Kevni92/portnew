@@ -27,7 +27,8 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
     specular: '#131b1c',
   });
   const distanceReady = { value: 0 };
-  applySurfaceLook(material, landMask, clock, textures, { texture: coastTexture, ready: coastReady, distanceReady });
+  const texelMeters = { value: 1000 };
+  applySurfaceLook(material, landMask, clock, textures, { texture: coastTexture, ready: coastReady, distanceReady, texelMeters });
 
   const grid = new PlaneGeometry(1, 1, segments, segments);
   const mesh = new Mesh(new BufferGeometry(), material);
@@ -78,6 +79,7 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
         coastTexture.needsUpdate = true;
         coastReady.value = 1;
         distanceReady.value = Number(result.distanceReady);
+        texelMeters.value = result.texelMeters;
         displayedBounds = activeBounds!;
         updateGeometry(displayedBounds);
         available = true;

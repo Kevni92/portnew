@@ -6,7 +6,7 @@ import { encodeShoreDistance } from './shore-distance';
 import type { GeoBounds } from './map-view';
 
 export interface MaskRequest { id: number; bounds: GeoBounds; spanKm: number; assets: string }
-export type MaskResponse = { id: number; bitmap: ImageBitmap; distanceReady: boolean } | { id: number; error: string };
+export type MaskResponse = { id: number; bitmap: ImageBitmap; distanceReady: boolean; texelMeters: number } | { id: number; error: string };
 const scope = self as unknown as { onmessage: ((event: MessageEvent<MaskRequest>) => void) | null; postMessage: (message: MaskResponse, transfer?: Transferable[]) => void };
 const resolution = 2048;
 const canvas = new OffscreenCanvas(resolution, resolution);
@@ -55,7 +55,7 @@ async function render(request: MaskRequest): Promise<void> {
     const cosLat = Math.max(0.01, Math.cos((bounds.north + bounds.south) * Math.PI / 360));
     const dx = (bounds.east - bounds.west) * 111195 * cosLat / resolution;
     const dy = (bounds.north - bounds.south) * 111195 / resolution;
-    const distanceReady = Math.max(dx, dy) < 38;
+    const distanceReady = Math.max(dx, dy) < 160;
     if (distanceReady) {
       const image = context.getImageData(0, 0, resolution, resolution);
       workspace ??= new Float32Array(resolution * resolution);
@@ -63,7 +63,7 @@ async function render(request: MaskRequest): Promise<void> {
       context.putImageData(image, 0, 0);
     }
     const bitmap = await createImageBitmap(canvas, { imageOrientation: 'flipY' });
-    scope.postMessage({ id: request.id, bitmap, distanceReady }, [bitmap]);
+    scope.postMessage({ id: request.id, bitmap, distanceReady, texelMeters: Math.max(dx, dy) }, [bitmap]);
   } catch (error) {
     scope.postMessage({ id: request.id, error: error instanceof Error ? error.message : 'Kartenaufbau fehlgeschlagen' });
   }
