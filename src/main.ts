@@ -10,11 +10,19 @@ const mapStatus = document.querySelector<HTMLElement>('#world-error');
 const picker = document.querySelector<HTMLSelectElement>('#port-picker');
 const detail = document.querySelector<HTMLElement>('.port-detail');
 const portSource = document.querySelector<HTMLAnchorElement>('#port-source');
+const harborPanel = document.querySelector<HTMLDetailsElement>('#harbor-panel');
+const selectedSummary = document.querySelector('#active-port');
 const zoomIn = document.querySelector<HTMLButtonElement>('#zoom-in');
 const zoomOut = document.querySelector<HTMLButtonElement>('#zoom-out');
 const resetView = document.querySelector<HTMLButtonElement>('#reset-view');
+const focusPort = document.querySelector<HTMLButtonElement>('#focus-port');
+const shipPreview = document.querySelector<HTMLButtonElement>('#ship-preview');
+const scale = document.querySelector<HTMLElement>('#map-scale');
+const shipCaption = document.querySelector<HTMLElement>('#ship-caption');
+const detailStatus = document.querySelector<HTMLElement>('#detail-status');
 
-if (canvas && viewport && worldLabels && mapStatus && picker && detail && portSource && zoomIn && zoomOut && resetView) {
+if (canvas && viewport && worldLabels && mapStatus && picker && detail && portSource
+    && harborPanel && zoomIn && zoomOut && resetView && focusPort && shipPreview && scale && shipCaption && detailStatus) {
   const title = document.querySelector('#port-title');
   const region = document.querySelector('#port-region');
   const water = document.querySelector('#port-water');
@@ -39,10 +47,13 @@ if (canvas && viewport && worldLabels && mapStatus && picker && detail && portSo
 
   let globe: Awaited<ReturnType<typeof mountGlobe>>;
   let selected = portById.get('amsterdam') ?? historicalPorts[0];
+  const wideScreen = window.matchMedia('(min-width: 53rem)');
+  harborPanel.open = wideScreen.matches;
 
-  const displayPort = (port: HistoricalPort, center = false): void => {
+  const displayPort = (port: HistoricalPort, spanKm?: number): void => {
     selected = port;
     picker.value = port.id;
+    if (selectedSummary) selectedSummary.textContent = port.name;
     if (title) title.textContent = port.name;
     if (region) region.textContent = port.region;
     if (water) water.textContent = port.waterAccess;
@@ -56,18 +67,28 @@ if (canvas && viewport && worldLabels && mapStatus && picker && detail && portSo
     }
     portSource.href = port.sourceUrl;
     detail.hidden = false;
-    globe?.select(port, center);
+    globe?.select(port, spanKm);
   };
 
   if (selected) displayPort(selected);
   picker.disabled = historicalPorts.length === 0;
   picker.addEventListener('change', () => {
     const port = portById.get(picker.value);
-    if (port) displayPort(port, true);
+    if (port) displayPort(port, 280);
   });
-  zoomIn.addEventListener('click', () => globe?.zoom(0.82));
-  zoomOut.addEventListener('click', () => globe?.zoom(1.22));
+  zoomIn.addEventListener('click', () => globe?.zoom(0.65));
+  zoomOut.addEventListener('click', () => globe?.zoom(1 / 0.65));
   resetView.addEventListener('click', () => globe?.reset());
+  focusPort.addEventListener('click', () => {
+    if (selected) globe?.select(selected, 52);
+    if (!wideScreen.matches) harborPanel.open = false;
+    viewport.focus({ preventScroll: true });
+  });
+  shipPreview.addEventListener('click', () => {
+    globe?.showShip();
+    harborPanel.open = false;
+    viewport.focus({ preventScroll: true });
+  });
 
   const updateAvailability = (message?: string): void => {
     const unavailable = message !== undefined;
@@ -75,9 +96,12 @@ if (canvas && viewport && worldLabels && mapStatus && picker && detail && portSo
     mapStatus.hidden = !unavailable;
     canvas.hidden = unavailable;
     worldLabels.hidden = unavailable;
-    zoomIn.disabled = unavailable;
-    zoomOut.disabled = unavailable;
-    resetView.disabled = unavailable;
+    scale.hidden = unavailable;
+    if (unavailable) {
+      shipCaption.hidden = true;
+      detailStatus.hidden = true;
+    }
+    for (const control of [zoomIn, zoomOut, resetView, focusPort, shipPreview]) control.disabled = unavailable;
   };
 
   updateAvailability('Die Weltkarte wird geladen.');
@@ -85,11 +109,27 @@ if (canvas && viewport && worldLabels && mapStatus && picker && detail && portSo
     canvas, viewport, labels: worldLabels,
     ports: historicalPorts,
     selectedId: selected?.id ?? '',
-    onSelect: displayPort,
+    onSelect: (port) => {
+      displayPort(port);
+      harborPanel.open = true;
+    },
     onAvailability: updateAvailability,
+    onView: (spanKm, previewVisible, message) => {
+      const pixelsPerKm = Math.min(viewport.clientWidth, viewport.clientHeight) / spanKm;
+      const limitKm = 105 / pixelsPerKm;
+      const decade = 10 ** Math.floor(Math.log10(limitKm));
+      const segmentKm = ([5, 2, 1].find((multiple) => multiple * decade <= limitKm) ?? 1) * decade;
+      const length = segmentKm >= 1 ? `${numberFormat.format(segmentKm)} km`
+        : `${numberFormat.format(segmentKm * 1000)} m`;
+      scale.style.width = `${segmentKm * pixelsPerKm}px`;
+      if (scale.textContent !== length) scale.textContent = length;
+      shipCaption.hidden = !previewVisible;
+      if (detailStatus.textContent !== (message ?? '')) detailStatus.textContent = message ?? '';
+      detailStatus.hidden = !message;
+    },
   }).then((view) => {
     globe = view;
-    if (selected) globe?.select(selected, selected.id !== 'amsterdam');
+    if (selected) globe?.select(selected, selected.id !== 'amsterdam' ? 280 : undefined);
   }).catch(() => {
     updateAvailability('Die Weltkarte konnte nicht gestartet werden. Die Hafenliste bleibt verfügbar.');
   });

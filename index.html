@@ -3,58 +3,63 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b191d" />
+    <meta name="theme-color" content="#09171c" />
     <meta name="description" content="Erkunde die Häfen und Handelsräume von Portnew im Jahr 1650." />
     <title>Portnew – Weltkarte 1650</title>
   </head>
   <body>
-    <header class="masthead">
-      <div>
-        <h1>Portnew</h1>
-        <p>Historische Handelssimulation</p>
+    <main class="world" aria-label="Portnew">
+      <div class="world-viewport" tabindex="0" role="region" aria-label="Interaktive Weltkarte" aria-describedby="map-guide">
+        <canvas id="world-canvas" aria-hidden="true" hidden></canvas>
+        <div id="world-labels" aria-label="Sichtbare Häfen"></div>
+        <p id="world-error" class="world-error" role="status" hidden></p>
+        <noscript><p class="world-error">Die Weltkarte benötigt JavaScript.</p></noscript>
       </div>
-      <time datetime="1650-01-01">1. Januar 1650</time>
-    </header>
 
-    <main class="workspace">
-      <section class="world" aria-labelledby="world-title">
-        <header class="world-header">
-          <h2 id="world-title">Weltkarte</h2>
-          <div class="map-controls" role="group" aria-label="Kartensteuerung">
-            <button type="button" id="zoom-out" aria-label="Herauszoomen" disabled>−</button>
-            <button type="button" id="zoom-in" aria-label="Hineinzoomen" disabled>+</button>
-            <button type="button" id="reset-view" disabled>Übersicht</button>
+      <header class="masthead">
+        <h1>Portnew</h1>
+        <time datetime="1650-01-01">1. Januar 1650</time>
+      </header>
+
+      <aside class="harbor" aria-label="Hafeninspektor">
+        <details id="harbor-panel">
+          <summary><span>Hafen</span><strong id="active-port">Amsterdam</strong></summary>
+          <div class="harbor-body">
+            <label for="port-picker">Hafen auswählen</label>
+            <select id="port-picker" disabled></select>
+            <section class="port-detail" aria-labelledby="port-title" hidden>
+              <p id="port-region" class="port-region"></p>
+              <h2 id="port-title" aria-live="polite"></h2>
+              <p id="port-water" class="port-water"></p>
+              <dl>
+                <div><dt>Handelsraum um 1650</dt><dd id="port-area"></dd></div>
+                <div><dt>Hinterland</dt><dd id="port-hinterland"></dd></div>
+                <div><dt>Klima</dt><dd id="port-climate"></dd></div>
+                <div><dt>Koordinaten</dt><dd id="port-coordinates"></dd></div>
+              </dl>
+              <div class="port-actions">
+                <button type="button" id="focus-port" disabled>Zum Hafen</button>
+                <a id="port-source" target="_blank" rel="noopener noreferrer">Historische Quelle</a>
+              </div>
+            </section>
           </div>
-        </header>
-        <div class="world-viewport" tabindex="0" role="region" aria-label="Interaktive Weltkugel" aria-describedby="map-guide">
-          <canvas id="world-canvas" aria-hidden="true" hidden></canvas>
-          <div id="world-labels" aria-hidden="true"></div>
-          <p id="world-error" class="world-error" role="status" hidden></p>
-          <noscript><p class="world-error">Die Weltkarte benötigt JavaScript.</p></noscript>
-        </div>
-        <footer class="world-caption">
-          <p id="map-guide">Mit Maus, Touch oder Pfeiltasten drehen. Mit Mausrad, zwei Fingern oder +/− zoomen.</p>
-          <p>Physische Küsten als Näherung für 1650 · Natural Earth und NOAA ETOPO</p>
-        </footer>
-      </section>
-
-      <aside class="harbor" aria-labelledby="harbor-title">
-        <h2 id="harbor-title">Hafen</h2>
-        <label for="port-picker">Hafen auswählen</label>
-        <select id="port-picker" disabled></select>
-        <section class="port-detail" aria-labelledby="port-title" hidden>
-          <p id="port-region" class="port-region"></p>
-          <h3 id="port-title" aria-live="polite"></h3>
-          <p id="port-water" class="port-water"></p>
-          <dl>
-            <div><dt>Handelsraum um 1650</dt><dd id="port-area"></dd></div>
-            <div><dt>Hinterland</dt><dd id="port-hinterland"></dd></div>
-            <div><dt>Klima</dt><dd id="port-climate"></dd></div>
-            <div><dt>Koordinaten</dt><dd id="port-coordinates"></dd></div>
-          </dl>
-          <a id="port-source" target="_blank" rel="noopener noreferrer">Historische Quelle</a>
-        </section>
+        </details>
       </aside>
+
+      <nav class="map-controls" aria-label="Kartensteuerung">
+        <button type="button" id="zoom-in" aria-label="Hineinzoomen" title="Hineinzoomen" disabled>+</button>
+        <button type="button" id="zoom-out" aria-label="Herauszoomen" title="Herauszoomen" disabled>−</button>
+        <button type="button" id="reset-view" disabled>Übersicht</button>
+        <button type="button" id="ship-preview" disabled>Schiffsansicht</button>
+      </nav>
+
+      <div class="map-readout">
+        <div id="map-scale" class="map-scale" aria-label="Kartenmaßstab" hidden></div>
+        <p id="ship-caption" class="ship-caption" hidden>Pinasse · Modellvorschau · 25 m</p>
+        <p id="detail-status" role="status" hidden></p>
+        <p class="attribution" title="Heutige physische Küstenlinien als Näherung für 1650">Natural Earth · NOAA ETOPO</p>
+      </div>
+      <p class="visually-hidden" id="map-guide">Mit Maus, Touch oder Pfeiltasten bewegen. Mit Mausrad, zwei Fingern oder Plus und Minus zoomen. Mit Pos1 zur Übersicht.</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
