@@ -1,3 +1,4 @@
+import { inlandCorridorFor } from './data/inland-waterways';
 import { historicalPorts } from './data/ports';
 import type { HistoricalPort } from './data/ports';
 import { mountGlobe } from './render/globe';
@@ -56,7 +57,10 @@ if (canvas && viewport && worldLabels && mapStatus && picker && detail && portSo
     if (selectedSummary) selectedSummary.textContent = port.name;
     if (title) title.textContent = port.name;
     if (region) region.textContent = port.region;
-    if (water) water.textContent = port.waterAccess;
+    const corridor = inlandCorridorFor(port.id);
+    if (water) water.textContent = corridor
+      ? `${port.waterAccess}. Binnenhafen für flachgehende Flussboote.`
+      : port.waterAccess;
     if (area) area.textContent = port.tradeArea;
     if (hinterland) hinterland.textContent = port.hinterland;
     if (climate) climate.textContent = port.climate;

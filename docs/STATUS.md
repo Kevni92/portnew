@@ -6,6 +6,8 @@ Die Weltkarte füllt den Viewport, mit Hafeninspektor und Kartensteuerung als Ov
 
 Die Ansicht verwendet einen dunklen Ozean unabhängig von den Tiefenfarben der Basiskarte. Im Nahbereich kommen animierte Wellen hinzu. Vor IJmuiden laufen sie auf einen stilisierten Sand- und Dünenstreifen zu. Amsterdam erhält bei großem Zoom eine modellierte Hafenszene mit Giebelhäusern und einem Kanal. Die Pinasse hat Rigg, gebogene Segel und eine dezente Rollbewegung.
 
+Die Karte lädt detailliertere Küstenkacheln bis zum höchsten verfügbaren Detailgrad rund um Nieuw Amsterdam und in Teilen Westeuropas. Satellitenfarben, ein zusätzliches Regionalraster um Iberien und den Maghreb sowie stilisierte Felder und kleine Waldgruppen ergänzen das Relief. Die Weltkarte zeigt 202 Flüsse und 72 Häfen. Zehn Binnenhäfen bilden zwei vorbereitete Abschnitte auf Rhein und Donau. Die eigentliche Befahrung gehört zu [P03](https://github.com/Kevni92/portnew/issues/4).
+
 Die Kartendaten liegen lokal im Build. Der reproduzierbare Import und die Quellen stehen in [SOURCES.md](SOURCES.md) und [ATTRIBUTIONS.md](../ATTRIBUTIONS.md). Die geografische Basis verwendet heutige physische Küstenlinien als historische Näherung. Die Häfen enthalten für die spätere Simulation gekennzeichnete Modellwerte.
 
 Die Weltkarte ist auf [GitHub Pages](https://kevni92.github.io/portnew/) veröffentlicht. Der [erste erfolgreiche Deploy](https://github.com/Kevni92/portnew/actions/runs/47855821028) stammt aus dem [P01-Merge](https://github.com/Kevni92/portnew/pull/11).

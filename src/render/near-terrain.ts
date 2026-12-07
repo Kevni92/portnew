@@ -1,9 +1,12 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, Mesh, MeshPhongMaterial, PlaneGeometry, Vector3 } from 'three';
 import type { Texture } from 'three';
 import { paintCoast } from './coast-detail';
+import type { CoastLayers } from './coast-detail';
+import { paintRivers } from './river-overlay';
+import type { RiverLine } from './river-overlay';
 import { encodeShoreDistance } from './shore-distance';
 import { applySurfaceLook } from './surface-look';
-import type { SurfaceClock } from './surface-look';
+import type { SurfaceClock, SurfaceTextures } from './surface-look';
 import { geographicPosition } from './coordinates';
 import type { GeoBounds } from './map-view';
 
@@ -11,7 +14,7 @@ const segments = 112;
 const maskResolution = 2048;
 const heightScale = 0.00138;
 
-export function createNearTerrain(albedo: Texture, elevation: Texture, landMask: Texture, clock: SurfaceClock) {
+export function createNearTerrain(albedo: Texture, elevation: Texture, landMask: Texture, clock: SurfaceClock, textures: SurfaceTextures) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = maskResolution;
   const context = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
@@ -19,7 +22,6 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
 
   const coastTexture = new CanvasTexture(canvas);
   const coastReady = { value: 0 };
-  let atlas: DataView | undefined;
   let coastWorkspace: Float32Array | undefined;
   const material = new MeshPhongMaterial({
     map: albedo,
@@ -29,7 +31,7 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
     specular: '#131b1c',
   });
   const distanceReady = { value: 0 };
-  applySurfaceLook(material, landMask, clock, { texture: coastTexture, ready: coastReady, distanceReady });
+  applySurfaceLook(material, landMask, clock, textures, { texture: coastTexture, ready: coastReady, distanceReady });
 
   const grid = new PlaneGeometry(1, 1, segments, segments);
   const mesh = new Mesh(new BufferGeometry(), material);
@@ -37,9 +39,15 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
   mesh.visible = false;
   const point = new Vector3();
 
-  function update(bounds: GeoBounds): void {
-    if (atlas && context) {
-      paintCoast(atlas, context, bounds);
+  let sampledMask: ImageData | undefined;
+
+  function update(bounds: GeoBounds, spanKm: number, layers: CoastLayers, rivers: readonly RiverLine[]): void {
+    coastReady.value = Number(!!layers.base);
+    distanceReady.value = 0;
+    sampledMask = undefined;
+    if (layers.base && context) {
+      paintCoast(layers, context, bounds, spanKm);
+      paintRivers(rivers, context, bounds, spanKm);
       const westEast = Math.cos((bounds.north + bounds.south) * Math.PI / 360);
       const dx = (bounds.east - bounds.west) * 111195 * Math.max(0.01, westEast) / maskResolution;
       const dy = (bounds.north - bounds.south) * 111195 / maskResolution;
@@ -49,6 +57,7 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
         coastWorkspace ??= new Float32Array(maskResolution * maskResolution);
         encodeShoreDistance(image.data, maskResolution, maskResolution, dx, dy, coastWorkspace);
         context.putImageData(image, 0, 0);
+        sampledMask = image;
       }
       coastTexture.needsUpdate = true;
     }
@@ -78,10 +87,9 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
     mesh.geometry = geometry;
   }
 
-  function setCoast(data: DataView): void {
-    atlas = data;
-    coastReady.value = 1;
+  function sampleMask(): ImageData | undefined {
+    return coastReady.value ? (sampledMask ??= context?.getImageData(0, 0, maskResolution, maskResolution)) : undefined;
   }
 
-  return { mesh, update, setCoast };
+  return { mesh, update, sampleMask };
 }
