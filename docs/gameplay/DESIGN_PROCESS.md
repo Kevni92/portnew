@@ -36,5 +36,7 @@ Game-Design-Chat pflegt docs/gameplay/ in separaten Dokumentations-Branches und 
 ## Vorlage pro Mechanik
 Titel/Version/Phase/Issue · Spielerziel · Verfügbare Aktionen · Zustände/Übergänge · Regeln und Berechnung (Parameter-IDs) · Ein-/Ausgänge und Besitzer · Zeitablauf · UI/Fehler · Interaktionen (Matrix-IDs) · historische/Balance-Annahmen · Normal- und Grenzbeispiel · Abnahmekriterien · offene Fragen/Übergangsregeln · Änderungsverlauf.
 
-## Vorläufige P02-Integration
+## Vorläufige P02/P03-Integration
 P02 ist als spezifizierter Prototypschnitt verwendbar. Die feste Testreise, aggregierte Haushaltskasse, regionale Hinterlandzufuhr, statische Bevölkerung und 12-Waren-Katalog sind explizite Übergangsverträge; ihre Ablösung durch P03–P05 muss vor der jeweiligen Implementierung spezifiziert werden. Keine P02-Regel unbemerkt auf späteres Endgame übertragen. P02-Rechenfälle S01–S04 sind im Design nachvollzogen bzw. definiert; tatsächliche Tests sind Aufgabe des Entwicklungsagenten.
+
+P03 schließt C01/C05/C06 für seine Phase und ergänzt C13–C15. P02-Testreisen werden durch P03-Wasserwege und Kosten ersetzt; P02-Marktkern bleibt. Temporäre Hafendienste, Crew-Vertragskosten und fertige Werftlieferungen müssen durch P04/P05 konkret abgelöst werden. Die Notdienstverbindlichkeit ist eine eng begrenzte, ausdrücklich dokumentierte Ausnahme ohne reguläre Kreditmechanik. S10–S15 definieren die phasenübergreifenden Abnahmefälle; tatsächliche Routengraph-, Browser- und Langzeittests bleiben offen.

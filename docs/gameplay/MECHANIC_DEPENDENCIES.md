@@ -6,15 +6,15 @@ Zeile = Mechanik, die ihren Eingang aus einer anderen Mechanik bezieht oder dere
 
 | ID / Mechanik | Liest (direkte Eingänge) | Verändert / liefert (direkte Empfänger) | Phase / Stand |
 |---|---|---|---|
-| GEO Geografie/Häfen | historische Geodaten, Datum | Hafen-ID, Landmaske, Klimaregion → NAV, POP, PROD, MKT | P01 Basis vorhanden; Standort-/Wasserzugangsvertrag P03/P04 offen |
+| GEO Geografie/Häfen | historische Geodaten, Datum | Hafen-ID, Landmaske, Klimaregion → NAV, POP, PROD, MKT | P01 Basis vorhanden; P03 Wasserzugangsvertrag spezifiziert; P04 Standortregeln offen |
 | CLK Uhr | Spielbefehle zur Zeitsteuerung | geordnete Stunden, Tage, Wochen → alle zeitlichen Systeme | P02 spezifiziert |
 | MKT Markt | POP Bedarf, PROD Outputs, SHIP/WARE Bestand, GEO Ort, CLK, FIN | Quotes, Handel, Knappheit, Historie → NPC, UI, ROUTE, POP, FIN | P02 spezifiziert; dynamische Nachfrage später |
 | FIN Konten/Ledger | MKT, SHIP, PROD, WARE, POP, NPC, ROUTE | Kassen, Kostenbasis, Ereignisse → alle zahlenden Akteure, STAT | P02 Grundvertrag |
 | POP Bevölkerung | GEO, MKT Versorgung/Preise, FIN Einkommen, PROD Jobs, historische Ereignisse, CLK | Arbeitskräfte, Nachfrage, Wachstum → MKT, PROD, NPC | P02 statisch; P04 dynamisch offen |
 | PROD Produktion/Bau | GEO Eignung, POP Arbeit, MKT/WARE Inputs, FIN, CLK | Outputs, Arbeitsplätze, Kapitalbindung → MKT, POP, WARE, STAT | P04 offen |
-| NAV Navigation/Wind | GEO Wasserzugang, CLK/Saison, SHIP Eigenschaften | Strecke, ETA, Erreichbarkeit → SHIP, NPC, ROUTE, UI | P03 offen; P02 feste Überfahrten |
-| SHIP Schiffe/Flotten | NAV, FIN, MKT/WARE Fracht, POP ggf. Besatzung | Standort, Kapazität, Kosten, Ankünfte → MKT, ROUTE, NPC, STAT | P02 Grundzustand; P03 offen |
-| WARE Lager/Reservierung | MKT/PROD/SHIP/ROUTE, FIN, Kapazität | physisch/frei/reserviert/in Transit, Kostenbasis → MKT, PROD, ROUTE, NPC | P02 Schiffsfracht; Landlager und Regeln P04/P06 offen |
+| NAV Navigation/Wind | GEO Wasserzugang, CLK/Saison, SHIP Eigenschaften | Strecke, ETA, Erreichbarkeit → SHIP, NPC, ROUTE, UI | P03 spezifiziert; ersetzt P02 feste Überfahrten |
+| SHIP Schiffe/Flotten | NAV, FIN, MKT/WARE Fracht, POP ggf. Besatzung | Standort, Kapazität, Kosten, Ankünfte → MKT, ROUTE, NPC, STAT | P02 Grundzustand; P03 Flotten/Betrieb spezifiziert |
+| WARE Lager/Reservierung | MKT/PROD/SHIP/ROUTE, FIN, Kapazität | physisch/frei/reserviert/in Transit, Kostenbasis → MKT, PROD, ROUTE, NPC | P02 Schiffsfracht; P03 direkter Transfer; Landlager P04/P06 offen |
 | NPC Händler/Bau | MKT Quotes, POP/PROD, NAV ETA, SHIP/WARE, FIN, CLK | gleiche Befehle wie Spieler, Transitprognose → MKT, PROD, WARE, STAT | P05 offen |
 | ROUTE Automatisierung | MKT, NAV, SHIP, WARE, FIN, CLK | geordnete Befehle/Fehler/Route-ID → dieselben Systeme, STAT | P06 offen |
 | STAT Statistik/Progression | FIN Ledger, MKT Historie, SHIP/WARE Vermögen, PROD, ROUTE | lesbare Kennzahlen/Meilensteine → UI/Spieler | P02 minimal; P06 offen |
@@ -24,18 +24,21 @@ Zeile = Mechanik, die ihren Eingang aus einer anderen Mechanik bezieht oder dere
 ## Kantenverträge (zentrale Übergabepunkte)
 | Vertrag | Verantwortlicher Produzent | Konsument | Übergabe und Zeitpunkt | Schutz / offen |
 |---|---|---|---|---|
-| C01 Hafenidentität | GEO | MKT, SHIP, NAV, POP, PROD | stabile ID, Ort, Region bei Start; Öffnung durch datiertes Ereignis | Stadtpunkt ≠ Wasseranker; P03 muss Anschluss definieren |
+| C01 Hafenidentität | GEO | MKT, SHIP, NAV, POP, PROD | stabile ID, Ort, Region bei Start; Öffnung durch datiertes Ereignis | Stadtpunkt ≠ Wasseranker; P03 definiert validierte Reede/Korridore; Anschlüsse tatsächlich prüfen |
 | C02 Bedarf → Ziel | POP | MKT | kg/Spieltag und Zielbestand in Losen; P02 bei Initialisierung | P04 Zeitpunkt/Trägheit definieren; Markthistorie nicht umschreiben |
 | C03 Marktquote | MKT | UI, NPC, ROUTE | je Los, Gesamtcent, Max-Menge, Ort, aktuelle Momentaufnahme | erneute atomare Prüfung, keine Reservierung |
 | C04 Geld/Fracht | MKT + FIN + SHIP/WARE | STAT, UI | ein zusammenhängender Kauf-/Verkaufsabschluss, Kostenbasis + korrelierte Buchung | kein mehrfacher Abgang; nur ein Schreiber je Teilzustand |
-| C05 Ankunft | SHIP mit NAV/CLK | MKT, UI, ROUTE, NPC | Hafen-ID + fällige Spielstunde; genau ein Ankunftsereignis | P02 Handel erst nach Ankunft; P03 Abbruch/Warten/Umleitung definieren |
-| C06 Frachtkapazität | SHIP/WARE | MKT, ROUTE, PROD, NPC | verfügbare Lose/ggf. Versorgungsraum vor Auftrag | P03 Proviantanteil explizit spezifizieren, keine doppelte Kapazität |
+| C05 Ankunft | SHIP mit NAV/CLK | MKT, UI, ROUTE, NPC | Hafen-ID + fällige Spielstunde; genau ein Ankunftsereignis | P02/P03 Handel erst nach Hafenankunft; P03 definiert Abbruch, Ankern und Umleitung |
+| C06 Frachtkapazität | SHIP/WARE | MKT, ROUTE, PROD, NPC | verfügbare Lose/ggf. Versorgungsraum vor Auftrag | P03 separate Proviantkapazität je Schiff, Flottenverteilung atomar |
 | C07 Rezept/Arbeit | PROD + POP | MKT, FIN, WARE | Input/Output-Lose, belegte Personen, Kosten, Dauer, Ort | P04 Abbruch, Schichtbelegung, Reservierung, Löhne offen |
 | C08 Versorgung | MKT + PROD | POP | Wunsch, erfüllter Bedarf, Fehlmenge; täglicher Abschluss | P02 Verbrauch ohne Bevölkerungsänderung; P04 Wachstums- und Kaufkraftfeedback offen |
 | C09 Transitangebot | SHIP/WARE/NPC | NPC, ROUTE, UI | Menge, Ziel, erwartete Ankunft, Gültigkeit | keine Erhöhung des physischen Markts; Ablauf und Freigabe P05 |
 | C10 Kennzahlen | FIN/MKT/SHIP/WARE/PROD | STAT | realisierte Buchungen, Kostenbasis, Snapshots, Zeitstempel | keine fiktiven Werte; Bewertungsreferenz und P&L-Abgrenzung |
 | C11 Persistenz | SAVE/CLK | gesamter Kern | versionierter Zustand inkl. Reservierungen, Restmengen, Befehls-/Ereignisposition, RNG | P07 Validierung/Migration; keine doppelte Ankunft nach Reload |
-| C12 Zeitplanung | CLK | alle | feste Reihenfolge pro Tick; zusätzliche Jobs mit expliziter Einordnung | keine sofortige rekursive Neubewertung ganzer Wirtschaft |
+| C12 Zeitplanung | CLK | alle | feste Reihenfolge pro Tick; P03 Bewegung, Abrechnung, Ankunft und Tagesjobs | keine sofortige rekursive Neubewertung ganzer Wirtschaft |
+| C13 Navigationsplan | NAV/GEO/SHIP | SHIP, NPC, ROUTE, UI | gültige Wasser-/Flusskanten, Klassen/Tiefgang, nm, ETA Stunden, Herkunft/Ziel und Prognose | keine Landroute; revalidate bei Befehl; aktuelle Position bei Umleitung |
+| C14 Betriebsbudget | SHIP/FIN/Hafendienst | MKT, NPC, ROUTE, STAT, SAVE | freies/gebundenes Geld, Proviant kg/Kostenbasis, erwartete und tatsächliche Ausgaben, Notverbindlichkeit | keine Doppelbuchung oder versteckter Kredit; P04 ersetzt exogenen Dienst |
+| C15 Flotten-/Werftvertrag | SHIP/WARE/FIN | MKT, NPC, ROUTE, STAT, SAVE | Mitglieds-IDs, individuelle Kapazitäten und Kostenbasis, gemeinsame Position, Werftangebot/Preis, Reparaturfrist | ein Schiff höchstens eine Flotte; atomare Umladung, Eigentumswechsel am Werfthafen; P04 Produktionswerft |
 
 ## Wesentliche Rückkopplungen
 - **Versorgungszyklus:** POP → Bedarf/T → MKT Preise/Fehlmengen → verfügbare Versorgung und Kaufkraft → POP (P04). P02 bleibt Bevölkerung konstant, Bedarf/Ziel fest; P04 definiert Zeitverzögerung und Grenzen.

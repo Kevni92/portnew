@@ -1,10 +1,10 @@
 # BALANCING — gemeinsamer Parameterkatalog
-Stand v0.1 · P02-Startwerte · Spielbalance, keine historischen Messwerte.
+Stand v0.2 · P02/P03-Startwerte · Spielbalance, keine historischen Messwerte.
 
 ## Autorität und Pflege
 Dies ist die zentrale Referenz für numerische Balanceparameter. Die Mechanikdokumente bestimmen, **wie** sie angewandt werden. Tabellen/Beispiele in anderen Dokumenten sind nur Erläuterungen; bei Änderungen müssen Beispiele und Abnahmefälle im selben Design-PR neu berechnet werden. Es gibt keine zweite unabhängig gepflegte Balancekonfiguration in Markdown. Spätere Implementierung: eine zentrale datengetriebene Konfiguration mit stabilen IDs und klarer Einheit; keine versteckten UI-Konstanten. Code und Spezifikation sind bei Abweichungen abzugleichen, nicht automatisch gleichzusetzen.
 
-Status: **P02 vorläufig freigegeben für den Prototyp** (bisheriger Designstand); P03–P07 noch nicht numerisch festgelegt. Änderungen an Spielbalance dürfen erst nach Prüfung der relevanten Szenarien erfolgen. Version der Balance in späteren Spielständen mitführen; Save-Migrationen in P07 definieren.
+Status: **P02 und P03 vorläufig spezifiziert für den Prototyp**; P04–P07 noch nicht numerisch festgelegt. Änderungen an Spielbalance dürfen erst nach Prüfung der relevanten Szenarien erfolgen. Version der Balance in späteren Spielständen mitführen; Save-Migrationen in P07 definieren.
 
 ## B-01 — Start und Zeit (P02)
 | Parameter-ID | Wert | Einheit / Kontext |
@@ -119,6 +119,116 @@ Nur diese bidirektionalen Verbindungen im P02-Übergang. Keine physikalische Nav
 ## B-05 — Auswertungsgrößen und Freigabe künftiger Werte
 Zu jedem neu vorgeschlagenen Parameter: ID, Einheit, Startwert, zulässige Domäne, verantwortliche Mechanik, beeinflusste Szenarien, beabsichtigte Wirkung. Bei abgeleiteten Größen Formel statt zweitem unabhängigen Wert speichern. Nominalwerte nicht mit Testfixtures verwechseln. Die Handelsfixture mit T=84 ist bewusst kein Amsterdam-Startwert.
 
-Vor P03/P04/P05/P06-Implementierung ergänzen: Schiffspreise, Mannschaft/Versorgung, Wind-/Fahrzeiten, Bauzeiten/-kosten, Rezeptmengen, Löhne/Arbeitsplätze, NPC-Kapital und Planungsschwellen, Lagerkosten und Progression. Bis dahin ausdrücklich **offen**, keine impliziten Defaultwerte aus diesem Dokument ableiten.
+Vor P04/P05/P06-Implementierung ergänzen: Bauzeiten/-kosten, Rezeptmengen, städtische Löhne/Arbeitsplätze, NPC-Kapital und Planungsschwellen, Lagerkosten und Progression. P03-Schiffspreise, Mannschaft/Versorgung, Wind-/Fahrtparameter siehe B-06–B-08. Bis dahin ausdrücklich **offen**, keine impliziten Defaultwerte aus diesem Dokument ableiten.
 
 Messen: Nettoertrag je Spieltag und je eingesetztem G, Kapitalbindung, erste profitable Reise, Zeit bis zum zweiten Schiff, Grundbedarfsdeckung, Stockout-Dauer, NPC-Transportdeckung, Auslastung und Vermögensverteilung. Zielkorridore werden mit den zugehörigen Mechaniken festgelegt; keine erfundenen Messwerte oder Garantie auf Gewinn. Änderungen an einem Parameter mindestens in Normal-, Knappheits- und Grenzszenarien prüfen.
+
+## B-06 — Navigation und Wind (P03)
+Alle Werte sind bewusst vereinfachte Startparameter, keine rekonstruierten Wetter-/Schiffsdaten. Seemeilen und Spielstunden; echte Küstengeometrie.
+
+| Parameter-ID | Wert | Bedeutung |
+|---|---:|---|
+| nav.radiusKm | 6371 | Kugelmodell |
+| nav.nmKm | 1,852 | km pro Seemeile |
+| nav.openCellDegrees | ≤0,5° | offene See; Küste feiner |
+| nav.openWaterClearanceNm | 2 | Offshore-Sicherheitsabstand; validierte Engstellen ausgenommen |
+| nav.minSpeedKn | 0,4 | Mindestgeschwindigkeit der normalen Modellfahrt |
+| nav.maxSpeedKn | 8,5 | maximale normale Seegeschwindigkeit/Graphheuristik |
+| nav.loadPenalty | 0,15 | bei vollem Handelsfrachter |
+| nav.conditionBase | 0,65 | plus 0,35 × Zustand/100 |
+| nav.reserveFactor | 1,25 | Planstunden mit Puffer |
+| nav.reserveExtraHours | 48 | zusätzlicher Puffer; bei Meeresziel inkl. Rückfahrt |
+| nav.lowSupplyHours | 48 | Warnschwelle |
+| wind.itczAmplitudeDeg | 5 | saisonale Verschiebung |
+| wind.blendDegrees | 5 | räumliche Übergangsbreite |
+| wind.localCellDegrees | 5 | Variation aus Seed/Zelle |
+| wind.localPeriodHours | 72 | Variation aus Seed/Epoche |
+| wind.localDirectionDelta | ±15° | interpolierte Abweichung |
+| wind.localStrengthDelta | ±20% | interpolierte Abweichung |
+| wind.minMaxKn | 3 / 32 | Grenzen |
+| river.downstreamKn | 3 | vor Zustands-/Lastfaktor |
+| river.upstreamKn | 1,5 | vor Zustands-/Lastfaktor |
+| river.rhineDraftMax | 1,15 m | bestehender Korridor |
+| river.danubeDraftMax | 0,95 m | bestehender Korridor |
+
+Windzonen: L = Breitengrad minus saisonales ITCZ-Zentrum, |L| als Zonengrenze. Richtung aus Grad (N/S bezeichnet Hemisphäre relativ zum ITCZ-Zentrum). Interpolation an Grenzen in Vektoren; 0°–5° ITCZ modelliert Schwachwind, keine Behauptung einheitlicher tatsächlicher Windrichtung.
+
+| Betrag von L in Grad | Richtung N / S | Stärke kn |
+|---|---|---:|
+| 0–5 | 90 / 90 | 4 |
+| >5–30 | 45 / 135 | 16 |
+| >30–35 | 90 / 90 | 7 |
+| >35–60 | 250 / 290 | 18 |
+| >60–90 | 60 / 120 | 12 |
+
+Monsun: Indischer Ozean 5–25° N, 45–100° E; Ostasien 10–30° N, 105–125° E. Regionale Vektoren innerhalb der Bereiche; über 5° Randbreite zur globalen Zone mischen. Monatswerte:
+
+| Monate | Indischer Ozean (aus / kn) | Ostasien (aus / kn) |
+|---|---|---|
+| Dezember–Februar | 45° / 17 | 30° / 16 |
+| März–Mai | linear zwischen Winter und Sommer (Monatsmitten) | ebenso |
+| Juni–September | 225° / 19 | 180° / 17 |
+| Oktober–November | linear zwischen Sommer und Winter (Monatsmitten) | ebenso |
+
+Für Übergangsmonate Richtung entlang kürzestem Winkelpfad interpolieren; bei exakt 180° Differenz in Richtung zunehmender Winkel drehen. Stärke linear interpolieren. Im übrigen Jahr benachbarte Monatsmitten interpolieren. Das ist ein bewusst vereinfachtes Monsunmodell, keine nautische Wettervorhersage.
+
+Effektive Polare (Kurs relativ zur Wind-aus-Richtung, Zwischenwerte linear):
+
+| α | Längs-/Mischrigg | Rahsegelrigg |
+|---:|---:|---:|
+| 0° | 0,38 | 0,22 |
+| 45° | 0,55 | 0,38 |
+| 90° | 1,00 | 0,85 |
+| 135° | 1,00 | 1,00 |
+| 180° | 0,80 | 0,95 |
+
+Windstärkefaktor (linear zwischen Stützstellen): 3 kn→0,35; 8→0,70; 16→1,00; 24→1,10; 32→0,80.
+
+## B-07 — Schiffe, Proviant und Betrieb (P03)
+Alle Preise in G. Fracht in 100-kg-Losen, Proviant in kg (separat). Referenz kn gilt vor Last, Zustand und Polar. Flussbarke nutzt B-06-Flussgeschwindigkeiten. Typen sind historisch inspirierte Spielklassen, keine exakt rekonstruierten Tonnagen.
+
+| Klassen-ID | Typ | Frachtlose | Proviant kg | Crew | Tiefgang m | Referenz kn / Rigg | Preis G | Betrieb G/Tag |
+|---|---|---:|---:|---:|---:|---|---:|---:|
+| pinnace | Pinasse | 400 | 3600 | 12 | 2,0 | 5,2 / Längs-Misch | 4200 | 0,60 |
+| sloop | Schaluppe | 250 | 1600 | 8 | 1,4 | 6,0 / Längs-Misch | 3500 | 0,45 |
+| fluyt | Fleute | 1800 | 12000 | 24 | 3,5 | 5,0 / Rah | 10500 | 1,40 |
+| galleon | Handelsgaleone | 3000 | 24000 | 50 | 4,5 | 4,8 / Rah | 21000 | 2,80 |
+| east-indiaman | Ostindienfahrer | 4500 | 35000 | 65 | 5,5 | 5,3 / Rah | 36000 | 4,00 |
+| riverboat | Flussbarke | 350 | 500 | 4 | 0,85 | Fluss / kein Segelpolar | 2600 | 0,35 |
+
+| Parameter-ID | Wert | Einheit / Verwendung |
+|---|---:|---|
+| crew.provisionPerDay | 4 | kg/Person/Spieltag |
+| crew.wagePerDay | 0,18 | G/Person/Spieltag unterwegs/vor Anker |
+| service.provisionPrice | 4 | Cent/kg |
+| service.stockPerImportance | 20000 | kg × Stadtklasse; Start und Max |
+| service.dailySupplyPerImportance | 5000 | kg/Tag × Stadtklasse |
+| river.towCostPerDay | 2 | G/Tag stromaufwärts |
+| ship.wearPerDay | 0,1 | Prozentpunkte/Tag auf See |
+| ship.conditionMin | 40 | % |
+| ship.warningCondition | 70 | % darunter Warnung |
+| ship.minDepartureCondition | 50 | % |
+| repair.pricePerPoint | 0,003 | Faktor × Klassenpreis je fehlendem Prozentpunkt |
+| repair.pointsPerDay | 2 | Zustandspunkte pro Tag, Dauer auf volle Tage |
+| rescue.speedKn | 1,5 | Hilfsfahrt, lokale Grenzen beachten |
+| rescue.fee | 100 | G je Schiff/Notfahrtereignis |
+| rescue.missingCostMultiplier | 2 | nicht gedeckte Betriebskosten/Notproviant |
+| start.provisionKg | 0 | Startpinasse |
+| start.condition | 100 | % |
+
+Volle Vorräte ergeben vor Reservepuffer: Pinasse 75 Tage, Schaluppe 50, Fleute 125, Galeone 120, Ostindienfahrer 134,6, Flussbarke 31,25. Nutzbare Planreichweite ist geringer (B-06). Tagesaufwand Pinasse bei normaler Reise: 2,76 G Lohn/Betrieb + 1,92 G Verbrauch = 4,68 G, Reparatur separat. Keine P02-Pauschale zusätzlich. P04/P05 müssen die Startwerte zusammen mit dem Marktmodell testen und nach realen Simulationsdaten balancieren.
+
+## B-08 — Werften (P03)
+| Parameter-ID | Wert | Bedeutung |
+|---|---|---|
+| yard.seaPorts | amsterdam, london, hamburg, lisbon, havana, batavia, goa | alle fünf Seeschiffklassen |
+| yard.riverPorts | dordrecht, regensburg | nur riverboat |
+| yard.initialStock | 1 | je zugelassener Klasse/Ort |
+| yard.maxStock | 1 | je zugelassener Klasse/Ort |
+| yard.restockDays | 30 | nach Leerwerden, explizite exogene Werftlieferung |
+| yard.accountStart | 1000000 | G gemeinsames Werftkonto, explizit exogen |
+| yard.sellMultiplier | 0,65 | × Klassenpreis × Zustand/100 |
+| yard.newCondition | 100 | % |
+| yard.newCargoProvision | 0 | beide Bestände leer |
+
+Reparaturdienst an allen aktiven Häfen, P03 temporärer Dienstleistungsvertrag. Vorräte und fertig gelieferte Schiffe werden als exogene Ressourcen bilanziert; P04 ersetzt diese Quellen ausdrücklich, keine parallele doppelte Produktion.
