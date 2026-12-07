@@ -14,8 +14,6 @@ import {
 import type { Texture } from 'three';
 import type { HistoricalPort } from '../data/ports';
 import { createAmsterdamScene } from './amsterdam-scene';
-import { detailFiles, loadCoastAtlas } from './coast-detail';
-import type { CoastAtlas, CoastLayers } from './coast-detail';
 import { facesCamera, geographicPosition } from './coordinates';
 import { bindMapInput } from './map-input';
 import {
@@ -24,9 +22,6 @@ import {
 import type { GeoBounds, MapView } from './map-view';
 import { createNearTerrain } from './near-terrain';
 import { createPortLayer } from './port-layer';
-import { loadRivers } from './river-overlay';
-import type { RiverLine } from './river-overlay';
-import { createTradeRoutes } from './trade-routes';
 import { createShipPreview, previewLocation } from './ship-preview';
 import { createAtmosphere, paintSpace } from './space';
 import { applySurfaceLook } from './surface-look';
@@ -107,14 +102,14 @@ export async function mountGlobe(options: GlobeOptions) {
     }),
   );
   applySurfaceLook(earth.material, landMask.value, clock, surface);
-  const terrain = createNearTerrain(albedo.value, elevation.value, landMask.value, clock, surface);
+  const terrain = createNearTerrain(albedo.value, elevation.value, landMask.value, clock, surface, assets,
+    (ok) => { coastState = ok ? 'ready' : 'failed'; invalidate(); });
   const sunlight = new DirectionalLight('#fff1d2', 1.22);
   sunlight.position.set(1.7, 2.8, 1.5);
   const markers = createPortLayer(ports, labels, onSelect);
-  const tradeRoutes = createTradeRoutes(elevation.value);
   const ship = createShipPreview();
   const town = createAmsterdamScene();
-  scene.add(earth, terrain.mesh, atmosphere, markers.group, tradeRoutes.group, ship.mesh, town,
+  scene.add(earth, terrain.mesh, atmosphere, markers.group, ship.mesh, town,
     new AmbientLight('#e7efff', 1.06), sunlight);
 
   let selectedId = options.selectedId;
@@ -128,17 +123,11 @@ export async function mountGlobe(options: GlobeOptions) {
   let renderedHeight = 0;
   let renderedPixelRatio = 0;
   let bounds: GeoBounds | undefined;
-  let coastState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
-  const high = new Map<number, CoastAtlas>();
-  const full = new Map<'hudson' | 'europe', CoastAtlas>();
-  const coastLayers: CoastLayers = { high, full };
-  const coastlineRequests = new Set<string>();
-  let rivers: readonly RiverLine[] = [];
+  let coastState: 'loading' | 'ready' | 'failed' = 'loading';
   let layerZoomKey = '';
   let detailLoaded = false;
   let foliageRequested = false;
   let wavesRequested = false;
-  let riversRequested = false;
   let iberiaRequested = false;
 
   function requestDetails(): void {
@@ -151,18 +140,6 @@ export async function mountGlobe(options: GlobeOptions) {
         invalidate();
       }).catch(() => { /* The base color still covers the same area. */ });
     }
-    if (coastState === 'idle' && view.spanKm < 3600) {
-      coastState = 'loading';
-      void loadCoastAtlas(`${assets}world-coast.pnc`).then((atlas) => {
-        coastLayers.base = atlas;
-        coastState = 'ready';
-        bounds = undefined;
-        invalidate();
-      }).catch(() => {
-        coastState = 'failed';
-        invalidate();
-      });
-    }
     if (!iberiaRequested && view.spanKm < 3000 && view.latitude >= 23 && view.latitude <= 53
       && view.longitude >= -21 && view.longitude <= 21) {
       iberiaRequested = true;
@@ -174,21 +151,12 @@ export async function mountGlobe(options: GlobeOptions) {
         invalidate();
       }).catch(() => { /* The global imagery covers the same area. */ });
     }
-    if (!riversRequested && view.spanKm < 2600) {
-      riversRequested = true;
-      void loadRivers(`${assets}rivers.pnr`).then((data) => {
-        rivers = data;
-        bounds = undefined;
-        invalidate();
-      }).catch(() => { /* The coastline remains available while the river layer is unavailable. */ });
-    }
     if (!foliageRequested && view.spanKm < 3400) {
       foliageRequested = true;
       void loader.loadAsync(`${assets}world-woodland.webp`).then((texture) => {
         texture.wrapS = RepeatWrapping;
         surface.woodCover.value = texture;
         surface.coverReady.value = 1;
-        bounds = undefined;
         invalidate();
       }).catch(() => { /* Surface shades are still present in the base map. */ });
     }
@@ -201,16 +169,6 @@ export async function mountGlobe(options: GlobeOptions) {
         invalidate();
       }).catch(() => { /* The ocean palette also works without wave maps. */ });
     }
-  }
-
-  function requestCoastDetail(name: string, receive: (atlas: CoastAtlas) => void): void {
-    if (coastlineRequests.has(name)) return;
-    coastlineRequests.add(name);
-    void loadCoastAtlas(`${assets}${name}.pnc`).then((atlas) => {
-      receive(atlas);
-      bounds = undefined;
-      invalidate();
-    }).catch(() => { /* Keep the coarser tile for this area on a failed request. */ });
   }
 
   function updateView(): void {
@@ -240,16 +198,14 @@ export async function mountGlobe(options: GlobeOptions) {
     camera.updateMatrixWorld();
 
     requestDetails();
-    terrain.mesh.visible = view.spanKm <= terrainSpanKm;
+    const detailVisible = view.spanKm <= terrainSpanKm;
+    terrain.mesh.visible = detailVisible && terrain.ready(view.latitude, view.longitude);
     earth.visible = !terrain.mesh.visible;
-    if (terrain.mesh.visible) {
+    if (detailVisible) {
       const nextBounds = detailBounds(view, width, height, bounds);
-      const files = detailFiles(nextBounds, view.spanKm);
-      for (const id of files.high) requestCoastDetail(`shore-${id}`, (atlas) => { high.set(id, atlas); });
-      for (const id of files.full) requestCoastDetail(`shore-full-${id}`, (atlas) => { full.set(id, atlas); });
       const nextZoomKey = [2100, 1000, 650, 420, 140, 7].map((limit) => Number(view.spanKm <= limit)).join('');
       if (nextBounds !== bounds || nextZoomKey !== layerZoomKey) {
-        terrain.update(nextBounds, view.spanKm, coastLayers, rivers);
+        terrain.update(nextBounds, view.spanKm);
         bounds = nextBounds;
         layerZoomKey = nextZoomKey;
       }
@@ -264,15 +220,13 @@ export async function mountGlobe(options: GlobeOptions) {
     ship.mesh.visible = view.spanKm <= 55 && inFrame(ship.mesh.position);
     town.visible = view.spanKm <= 7 && inFrame(town.position, 2.8);
     atmosphere.visible = view.spanKm >= 3700;
-    tradeRoutes.group.visible = view.spanKm <= 6500;
-    tradeRoutes.setDetailView(terrain.mesh.visible);
     atmosphere.material.uniforms.strength!.value = Math.min(1, (view.spanKm - 3700) / 2800);
     clock.span.value = view.spanKm;
     markers.update(camera, width, height, selectedId, view.spanKm);
     const coastMessage = coastState === 'loading' ? 'Küstendetails werden geladen.'
       : coastState === 'failed' ? 'Die detaillierte Küstenlinie konnte nicht geladen werden.'
         : undefined;
-    onView(view.spanKm, ship.mesh.visible, terrain.mesh.visible ? coastMessage : undefined);
+    onView(view.spanKm, ship.mesh.visible, detailVisible ? coastMessage : undefined);
   }
 
   function shouldAnimate(): boolean {

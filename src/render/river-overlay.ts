@@ -31,7 +31,7 @@ export async function loadRivers(url: string): Promise<readonly RiverLine[]> {
 const riverWidths = [1200, 900, 520, 360, 260, 145, 110, 75, 65];
 
 export function paintRivers(
-  rivers: readonly RiverLine[], context: CanvasRenderingContext2D, bounds: GeoBounds, spanKm: number,
+  rivers: readonly RiverLine[], context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, bounds: GeoBounds, spanKm: number,
 ): void {
   if (spanKm > 2100) return;
   const pixelsPerLon = context.canvas.width / (bounds.east - bounds.west);

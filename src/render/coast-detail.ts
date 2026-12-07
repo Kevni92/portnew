@@ -86,7 +86,7 @@ function read24(bytes: DataView, offset: number): number {
   return bytes.getUint16(offset, true) + bytes.getUint8(offset + 2) * 65536;
 }
 
-export function paintCoast(layers: CoastLayers, context: CanvasRenderingContext2D, bounds: GeoBounds, spanKm: number): void {
+export function paintCoast(layers: CoastLayers, context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, bounds: GeoBounds, spanKm: number): void {
   const { west, south, east, north } = bounds;
   const { width, height } = context.canvas;
   const pixelsPerLon = width / (east - west);

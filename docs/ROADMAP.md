@@ -15,4 +15,3 @@ Jeweils erstes nicht abgeschlossenes Paket mit erfüllten Abhängigkeiten bearbe
 
 Vertical slices: nach P00 eine lauffähige Shell, nach P02 erster Handel, nach P03 erster vollständiger Seehandel, nach P06 wirtschaftliche Kernschleife, nach P07 Abnahme. Kleine PRs innerhalb eines Issues zulässig. Keine Issue-Flut; Subtasks als Checkliste. Abhängigkeiten dürfen bei klarer Begründung angepasst werden. Nicht als fertig zählen, bis Merge/Checks und Akzeptanz belegt sind.
 
-Kartendarstellung: Historische Landhandelskorridore werden als erweiterbare Daten vorbereitet; Bau und Nutzung durch den Handel sind noch nicht implementiert.

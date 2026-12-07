@@ -1,28 +1,24 @@
-import { BufferAttribute, BufferGeometry, CanvasTexture, Mesh, MeshPhongMaterial, PlaneGeometry, Vector3 } from 'three';
-import type { Texture } from 'three';
-import { paintCoast } from './coast-detail';
-import type { CoastLayers } from './coast-detail';
-import { paintRivers } from './river-overlay';
-import type { RiverLine } from './river-overlay';
-import { encodeShoreDistance } from './shore-distance';
+import { BufferAttribute, BufferGeometry, Texture, Mesh, MeshPhongMaterial, PlaneGeometry } from 'three';
+import { LatestJob } from './latest-job';
+import type { MaskRequest, MaskResponse } from './terrain-mask-worker';
 import { applySurfaceLook } from './surface-look';
 import type { SurfaceClock, SurfaceTextures } from './surface-look';
-import { geographicPosition } from './coordinates';
+import { wrapLongitude } from './map-view';
 import type { GeoBounds } from './map-view';
 
 const segments = 112;
-const maskResolution = 2048;
 const heightScale = 0.00138;
 
-export function createNearTerrain(albedo: Texture, elevation: Texture, landMask: Texture, clock: SurfaceClock, textures: SurfaceTextures) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = maskResolution;
-  const context = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
-  if (!context) throw new Error('Die Küstenmaske konnte nicht gezeichnet werden');
-
-  const coastTexture = new CanvasTexture(canvas);
+export function createNearTerrain(albedo: Texture, elevation: Texture, landMask: Texture, clock: SurfaceClock, textures: SurfaceTextures, assets: string, onReady: (ok: boolean) => void) {
+  const coastTexture = new Texture();
   const coastReady = { value: 0 };
-  let coastWorkspace: Float32Array | undefined;
+  const worker = new Worker(new URL('./terrain-mask-worker.ts', import.meta.url), { type: 'module' });
+  let lastBitmap: ImageBitmap | undefined;
+  let latestId = 0;
+  let available = false;
+  let displayedBounds: GeoBounds | undefined;
+  const requestedBounds = new Map<number, GeoBounds>();
+  const jobs = new LatestJob<MaskRequest>((job) => worker.postMessage(job));
   const material = new MeshPhongMaterial({
     map: albedo,
     displacementMap: elevation,
@@ -37,27 +33,12 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
   const mesh = new Mesh(new BufferGeometry(), material);
   mesh.frustumCulled = false;
   mesh.visible = false;
-  const point = new Vector3();
 
-  function update(bounds: GeoBounds, spanKm: number, layers: CoastLayers, rivers: readonly RiverLine[]): void {
-    coastReady.value = Number(!!layers.base);
-    distanceReady.value = 0;
-    if (layers.base && context) {
-      paintCoast(layers, context, bounds, spanKm);
-      paintRivers(rivers, context, bounds, spanKm);
-      const westEast = Math.cos((bounds.north + bounds.south) * Math.PI / 360);
-      const dx = (bounds.east - bounds.west) * 111195 * Math.max(0.01, westEast) / maskResolution;
-      const dy = (bounds.north - bounds.south) * 111195 / maskResolution;
-      distanceReady.value = Number(Math.max(dx, dy) < 38);
-      if (distanceReady.value) {
-        const image = context.getImageData(0, 0, maskResolution, maskResolution);
-        coastWorkspace ??= new Float32Array(maskResolution * maskResolution);
-        encodeShoreDistance(image.data, maskResolution, maskResolution, dx, dy, coastWorkspace);
-        context.putImageData(image, 0, 0);
-      }
-      coastTexture.needsUpdate = true;
-    }
+  function update(bounds: GeoBounds, spanKm: number): void {
+    jobs.request({ id: ++latestId, bounds, spanKm, assets: new URL(assets, document.baseURI).href });
+  }
 
+  function updateGeometry(bounds: GeoBounds): void {
     const geometry = new BufferGeometry();
     const coastUv = grid.getAttribute('uv');
     const positions = new Float32Array(coastUv.count * 3);
@@ -68,9 +49,12 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
       const y = coastUv.getY(i);
       const longitude = bounds.west + x * (bounds.east - bounds.west);
       const latitude = bounds.south + y * (bounds.north - bounds.south);
-      point.copy(geographicPosition(latitude, longitude));
-      point.toArray(normals, i * 3);
-      point.toArray(positions, i * 3);
+      const phi = latitude * Math.PI / 180;
+      const lambda = longitude * Math.PI / 180;
+      const horizontal = Math.cos(phi);
+      positions[i * 3] = normals[i * 3] = horizontal * Math.cos(lambda);
+      positions[i * 3 + 1] = normals[i * 3 + 1] = Math.sin(phi);
+      positions[i * 3 + 2] = normals[i * 3 + 2] = -horizontal * Math.sin(lambda);
       globeUvs[i * 2] = (longitude + 180) / 360;
       globeUvs[i * 2 + 1] = (latitude + 90) / 180;
     }
@@ -83,5 +67,35 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
     mesh.geometry = geometry;
   }
 
-  return { mesh, update };
+  worker.onmessage = (event: MessageEvent<MaskResponse>) => {
+    const result = event.data;
+    if ('bitmap' in result) {
+      if (result.id === latestId) {
+        lastBitmap?.close();
+        lastBitmap = result.bitmap;
+        coastTexture.image = result.bitmap;
+        coastTexture.needsUpdate = true;
+        coastReady.value = 1;
+        distanceReady.value = Number(result.distanceReady);
+        displayedBounds = requestedBounds.get(result.id)!;
+        updateGeometry(displayedBounds);
+        available = true;
+        onReady(true);
+      } else result.bitmap.close();
+    } else if (result.id === latestId) onReady(false);
+    requestedBounds.delete(result.id);
+    jobs.complete();
+  };
+  worker.onerror = () => { onReady(false); worker.terminate(); };
+  return { mesh, update: (bounds: GeoBounds, spanKm: number) => {
+    requestedBounds.clear();
+    requestedBounds.set(latestId + 1, bounds);
+    update(bounds, spanKm);
+  }, ready: (latitude: number, longitude: number) => {
+    if (!available || !displayedBounds) return false;
+    const center = (displayedBounds.west + displayedBounds.east) / 2;
+    const lon = center + wrapLongitude(longitude - center);
+    return latitude >= displayedBounds.south && latitude <= displayedBounds.north
+      && lon >= displayedBounds.west && lon <= displayedBounds.east;
+  } };
 }
