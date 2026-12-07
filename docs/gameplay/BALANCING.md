@@ -1,10 +1,10 @@
 # BALANCING — gemeinsamer Parameterkatalog
-Stand v0.1 · P02-Startwerte · Spielbalance, keine historischen Messwerte.
+Stand v0.3 · P02/P03-Startwerte · Spielbalance, keine historischen Messwerte.
 
 ## Autorität und Pflege
 Dies ist die zentrale Referenz für numerische Balanceparameter. Die Mechanikdokumente bestimmen, **wie** sie angewandt werden. Tabellen/Beispiele in anderen Dokumenten sind nur Erläuterungen; bei Änderungen müssen Beispiele und Abnahmefälle im selben Design-PR neu berechnet werden. Es gibt keine zweite unabhängig gepflegte Balancekonfiguration in Markdown. Spätere Implementierung: eine zentrale datengetriebene Konfiguration mit stabilen IDs und klarer Einheit; keine versteckten UI-Konstanten. Code und Spezifikation sind bei Abweichungen abzugleichen, nicht automatisch gleichzusetzen.
 
-Status: **P02 vorläufig freigegeben für den Prototyp** (bisheriger Designstand); P03–P07 noch nicht numerisch festgelegt. Änderungen an Spielbalance dürfen erst nach Prüfung der relevanten Szenarien erfolgen. Version der Balance in späteren Spielständen mitführen; Save-Migrationen in P07 definieren.
+Status: **P02 und P03 vorläufig spezifiziert für den Prototyp**; P04–P07 noch nicht numerisch festgelegt. Änderungen an Spielbalance dürfen erst nach Prüfung der relevanten Szenarien erfolgen. Version der Balance in späteren Spielständen mitführen; Save-Migrationen in P07 definieren.
 
 ## B-01 — Start und Zeit (P02)
 | Parameter-ID | Wert | Einheit / Kontext |
@@ -100,7 +100,7 @@ Alle anderen Haushaltsraten 100%; Gewerberaten unverändert. Bevölkerungsanteil
 | Danzig, Riga | Getreide, Holz | Wein |
 | Stockholm | Eisen, Holz | Tuch |
 | Bordeaux, Nantes, Lissabon, Cádiz | Wein | Tuch |
-| Bridgetown, Recife, Salvador | Zucker | Tuch, Werkzeuge |
+| Bridgetown, Recife (recife-mauritsstad), Salvador | Zucker | Tuch, Werkzeuge |
 
 Regionseinträge zuerst, dann Hafenausnahmen. Nicht genannte Güter normal. Explizite Importausnahmen mit Zufuhr 0: Zucker/Gewürze Europa, Wein Asien. Diese Einträge sind Marktstart-/Hinterlandannahmen, keine Standorterlaubnis für Plantagen. Herkunfts- und Verbrauchsmengen werden im Ledger sichtbar gemacht.
 
@@ -119,6 +119,176 @@ Nur diese bidirektionalen Verbindungen im P02-Übergang. Keine physikalische Nav
 ## B-05 — Auswertungsgrößen und Freigabe künftiger Werte
 Zu jedem neu vorgeschlagenen Parameter: ID, Einheit, Startwert, zulässige Domäne, verantwortliche Mechanik, beeinflusste Szenarien, beabsichtigte Wirkung. Bei abgeleiteten Größen Formel statt zweitem unabhängigen Wert speichern. Nominalwerte nicht mit Testfixtures verwechseln. Die Handelsfixture mit T=84 ist bewusst kein Amsterdam-Startwert.
 
-Vor P03/P04/P05/P06-Implementierung ergänzen: Schiffspreise, Mannschaft/Versorgung, Wind-/Fahrzeiten, Bauzeiten/-kosten, Rezeptmengen, Löhne/Arbeitsplätze, NPC-Kapital und Planungsschwellen, Lagerkosten und Progression. Bis dahin ausdrücklich **offen**, keine impliziten Defaultwerte aus diesem Dokument ableiten.
+Vor P04/P05/P06-Implementierung ergänzen: Bauzeiten/-kosten, Rezeptmengen, städtische Löhne/Arbeitsplätze, NPC-Kapital und Planungsschwellen, Lagerkosten und Progression. P03-Schiffspreise, Mannschaft/Versorgung, Wind-/Fahrtparameter siehe B-06–B-08. Bis dahin ausdrücklich **offen**, keine impliziten Defaultwerte aus diesem Dokument ableiten.
 
 Messen: Nettoertrag je Spieltag und je eingesetztem G, Kapitalbindung, erste profitable Reise, Zeit bis zum zweiten Schiff, Grundbedarfsdeckung, Stockout-Dauer, NPC-Transportdeckung, Auslastung und Vermögensverteilung. Zielkorridore werden mit den zugehörigen Mechaniken festgelegt; keine erfundenen Messwerte oder Garantie auf Gewinn. Änderungen an einem Parameter mindestens in Normal-, Knappheits- und Grenzszenarien prüfen.
+
+## B-06 — Navigation und Wind (P03)
+Alle Werte sind bewusst vereinfachte Startparameter, keine rekonstruierten Wetter-/Schiffsdaten. Seemeilen und Spielstunden; echte Küstengeometrie.
+
+| Parameter-ID | Wert | Bedeutung |
+|---|---:|---|
+| nav.radiusKm | 6371 | Kugelmodell |
+| nav.nmKm | 1,852 | km pro Seemeile |
+| nav.openCellDegrees | ≤0,5° | offene See; Küste feiner |
+| nav.openWaterClearanceNm | 2 | Offshore-Sicherheitsabstand; validierte Engstellen ausgenommen |
+| nav.minSpeedKn | 0,4 | Mindestgeschwindigkeit der normalen Modellfahrt |
+| nav.maxSpeedKn | 8,5 | maximale normale Seegeschwindigkeit/Graphheuristik |
+| nav.loadPenalty | 0,15 | bei vollem Handelsfrachter |
+| nav.conditionBase | 0,65 | plus 0,35 × Zustand/100 |
+| nav.reserveFactor | 1,25 | Planstunden mit Puffer |
+| nav.reserveExtraHours | 48 | zusätzlicher Puffer; bei Meeresziel inkl. Rückfahrt |
+| nav.lowSupplyHours | 48 | Warnschwelle |
+| wind.itczAmplitudeDeg | 5 | saisonale Verschiebung |
+| wind.blendDegrees | 5 | räumliche Übergangsbreite |
+| wind.localCellDegrees | 5 | Variation aus Seed/Zelle |
+| wind.localPeriodHours | 72 | Variation aus Seed/Epoche |
+| wind.localDirectionDelta | ±15° | interpolierte Abweichung |
+| wind.localStrengthDelta | ±20% | interpolierte Abweichung |
+| wind.minMaxKn | 3 / 32 | Grenzen |
+| river.downstreamKn | 3 | vor Zustands-/Lastfaktor |
+| river.upstreamKn | 1,5 | vor Zustands-/Lastfaktor |
+| river.rhineDraftMax | 1,15 m | bestehender Korridor |
+| river.danubeDraftMax | 0,95 m | bestehender Korridor |
+
+Windzonen: L = Breitengrad minus saisonales ITCZ-Zentrum, |L| als Zonengrenze. Richtung aus Grad (N/S bezeichnet Hemisphäre relativ zum ITCZ-Zentrum). Interpolation an Grenzen in Vektoren; 0°–5° ITCZ modelliert Schwachwind, keine Behauptung einheitlicher tatsächlicher Windrichtung.
+
+| Betrag von L in Grad | Richtung N / S | Stärke kn |
+|---|---|---:|
+| 0–5 | 90 / 90 | 4 |
+| >5–30 | 45 / 135 | 16 |
+| >30–35 | 90 / 90 | 7 |
+| >35–60 | 250 / 290 | 18 |
+| >60–90 | 60 / 120 | 12 |
+
+Monsun: Indischer Ozean 5–25° N, 45–100° E; Ostasien 10–30° N, 105–125° E. Regionale Vektoren innerhalb der Bereiche; über 5° Randbreite zur globalen Zone mischen. Monatswerte:
+
+| Monate | Indischer Ozean (aus / kn) | Ostasien (aus / kn) |
+|---|---|---|
+| Dezember–Februar | 45° / 17 | 30° / 16 |
+| März–Mai | linear zwischen Winter und Sommer (Monatsmitten) | ebenso |
+| Juni–September | 225° / 19 | 180° / 17 |
+| Oktober–November | linear zwischen Sommer und Winter (Monatsmitten) | ebenso |
+
+Für Übergangsmonate Richtung entlang kürzestem Winkelpfad interpolieren; bei exakt 180° Differenz in Richtung zunehmender Winkel drehen. Stärke linear interpolieren. Im übrigen Jahr benachbarte Monatsmitten interpolieren. Das ist ein bewusst vereinfachtes Monsunmodell, keine nautische Wettervorhersage.
+
+Effektive Polare (Kurs relativ zur Wind-aus-Richtung, Zwischenwerte linear):
+
+| α | Längs-/Mischrigg | Rahsegelrigg |
+|---:|---:|---:|
+| 0° | 0,38 | 0,22 |
+| 45° | 0,55 | 0,38 |
+| 90° | 1,00 | 0,85 |
+| 135° | 1,00 | 1,00 |
+| 180° | 0,80 | 0,95 |
+
+Windstärkefaktor (linear zwischen Stützstellen): 3 kn→0,35; 8→0,70; 16→1,00; 24→1,10; 32→0,80.
+
+## B-07 — Schiffe, Proviant und Betrieb (P03)
+Alle Preise in G. Fracht in 100-kg-Losen, Proviant in kg (separat). Referenz kn gilt vor Last, Zustand und Polar. Flussbarke nutzt B-06-Flussgeschwindigkeiten. Typen sind historisch inspirierte Spielklassen, keine exakt rekonstruierten Tonnagen.
+
+| Klassen-ID | Typ | Frachtlose | Proviant kg | Crew | Tiefgang m | Referenz kn / Rigg | Preis G | Betrieb G/Tag |
+|---|---|---:|---:|---:|---:|---|---:|---:|
+| pinnace | Pinasse | 400 | 3600 | 12 | 2,0 | 5,2 / Längs-Misch | 4200 | 0,60 |
+| sloop | Schaluppe | 250 | 1600 | 8 | 1,4 | 6,0 / Längs-Misch | 3500 | 0,45 |
+| fluyt | Fleute | 1800 | 12000 | 24 | 3,5 | 5,0 / Rah | 10500 | 1,40 |
+| galleon | Handelsgaleone | 3000 | 24000 | 50 | 4,5 | 4,8 / Rah | 21000 | 2,80 |
+| east-indiaman | Ostindienfahrer | 4500 | 35000 | 65 | 5,5 | 5,3 / Rah | 36000 | 4,00 |
+| riverboat | Flussbarke | 350 | 500 | 4 | 0,85 | Fluss / kein Segelpolar | 2600 | 0,35 |
+
+| Parameter-ID | Wert | Einheit / Verwendung |
+|---|---:|---|
+| crew.provisionPerDay | 4 | kg/Person/Spieltag |
+| crew.wagePerDay | 0,18 | G/Person/Spieltag unterwegs/vor Anker |
+| service.provisionPrice | 4 | Cent/kg |
+| service.stockPerImportance | 20000 | kg × Stadtklasse; Start und Max |
+| service.dailySupplyPerImportance | 5000 | kg/Tag × Stadtklasse |
+| river.towCostPerDay | 2 | G/Tag stromaufwärts |
+| ship.wearPerDay | 0,1 | Prozentpunkte/Tag auf See |
+| ship.conditionMin | 40 | % |
+| ship.warningCondition | 70 | % darunter Warnung |
+| ship.minDepartureCondition | 50 | % |
+| repair.pricePerPoint | 0,003 | Faktor × Klassenpreis je fehlendem Prozentpunkt |
+| repair.pointsPerDay | 2 | Zustandspunkte pro Tag, Dauer auf volle Tage |
+| rescue.speedKn | 1,5 | Obergrenze; zusätzlich normale effektive Geschwindigkeit des Verbands beachten |
+| rescue.fee | 100 | G je Schiff/Notfahrtereignis |
+| rescue.missingCostMultiplier | 2 | nicht gedeckte Betriebskosten/Notproviant |
+| start.provisionKg | 0 | Startpinasse |
+| start.condition | 100 | % |
+
+Volle Vorräte ergeben vor Reservepuffer: Pinasse 75 Tage, Schaluppe 50, Fleute 125, Galeone 120, Ostindienfahrer 134,6, Flussbarke 31,25. Nutzbare Planreichweite ist geringer (B-06). Tagesaufwand Pinasse bei normaler Reise: 2,76 G Lohn/Betrieb + 1,92 G Verbrauch = 4,68 G, Reparatur separat. Keine P02-Pauschale zusätzlich. P04/P05 müssen die Startwerte zusammen mit dem Marktmodell testen und nach realen Simulationsdaten balancieren.
+
+## B-08 — Werften (P03)
+| Parameter-ID | Wert | Bedeutung |
+|---|---|---|
+| yard.seaPorts | amsterdam, london, hamburg, lisbon, havana, batavia, goa | alle fünf Seeschiffklassen |
+| yard.riverPorts | dordrecht, regensburg | nur riverboat |
+| yard.initialStock | 1 | je zugelassener Klasse/Ort |
+| yard.maxStock | 1 | je zugelassener Klasse/Ort |
+| yard.restockDays | 30 | nach Leerwerden, explizite exogene Werftlieferung |
+| yard.accountStart | 1000000 | G gemeinsames Werftkonto, explizit exogen |
+| yard.sellMultiplier | 0,65 | × Klassenpreis × Zustand/100 |
+| yard.newCondition | 100 | % |
+| yard.newCargoProvision | 0 | beide Bestände leer |
+
+Reparaturdienst an allen aktiven Häfen, P03 temporärer Dienstleistungsvertrag. Vorräte und fertig gelieferte Schiffe werden als exogene Ressourcen bilanziert; P04 ersetzt diese Quellen ausdrücklich, keine parallele doppelte Produktion.
+
+## B-09 — Sichtweite und dynamisches Wetter (P03)
+| Klassen-ID | Mastspitze über Wasser (m) | Ausguck über Wasser (m) |
+|---|---:|---:|
+| pinnace | 23 | 18 |
+| sloop | 18 | 14 |
+| fluyt | 33 | 26 |
+| galleon | 39 | 31 |
+| east-indiaman | 45 | 36 |
+| riverboat | 5 | 3 |
+
+Historisch inspirierte Spielwerte; keine exakten Schiffsbau-Messungen. Ausguck ≤ Mastspitze, beide >0. Horizont aus Geometrie, keine zweite frei eingestellte Reichweite.
+
+| Parameter-ID | Wert | Bedeutung |
+|---|---:|---|
+| sight.detailHorizonFactor | 0,40 | Detailradiusanteil Wasserhorizont |
+| sight.detailMaxKm | 6 | maximale Detailsicht |
+| sight.detailWeatherFactor | 0,40 | Anteil meteorologischer Sicht |
+| sight.contactQuantizationKm | 1 | Fernkontakt-Raster |
+| sight.clearKm | 45 | klare Luft, tags |
+| sight.rainKm | 15 | Regen |
+| sight.fogKm | 3 | dichter Nebel |
+| sight.stormKm | 8 | Sturmregen |
+| sight.nightFactor | 0,25 | bei Sonnenhöhe ≤−6° |
+| sight.lineSampleMaxKm | 2 | maximale Abtastlänge Sichtlinie |
+| sight.contactMemoryHours | 24 | letzte Kontaktmeldung auf Karte |
+| sight.weatherMemoryHours | 12 | letzte Wetterbeobachtung auf Karte |
+| weather.maxWindKn | 65 | Grundwind B-06 weiterhin 3–32 kn |
+| weather.formationTries | 16 | Kandidaten je Entstehungsversuch |
+| weather.maxSystemsPerRegion | 3 | gleichzeitig |
+| weather.maxSystemsGlobal | 24 | gleichzeitig |
+| weather.extratropicalBand | 35–65° | absolute Breite der Entstehung |
+| weather.extratropicalDailyChance | 0,18 / 0,08 | Winter-/Sommerhalbjahr je Region |
+| weather.extratropicalRadiusKm | 250–700 | gleichverteilt |
+| weather.extratropicalLifetimeHours | 72–168 | ganzzahlige Stunden |
+| weather.extratropicalPeakKn | 38–60 | Spitzenwind |
+| weather.extratropicalMotionKn | 12–25 | Kurs 60–110° |
+| weather.tropicalBand | 8–25° | absolute Breite der Entstehung |
+| weather.tropicalDailyChance | 0,12 | je Region im Saisonfenster, sonst 0 |
+| weather.tropicalRadiusKm | 120–350 | gleichverteilt |
+| weather.tropicalLifetimeHours | 72–240 | ganzzahlige Stunden |
+| weather.tropicalPeakKn | 42–65 | Spitzenwind |
+| weather.tropicalMotionKn | 6–14 | Kurs NH 290°, SH 250°; ab absoluter Breite 25° über 10° Breite linear auf NH 60° / SH 120° drehen |
+| weather.tropicalLandDecayPerHour | 0,04 | Intensitätsmultiplikator ×0,96 je Landstunde, bleibt danach reduziert |
+| weather.fogCellDeg | 1 | zusammenhängende deterministische Zellen |
+| weather.fogEpochHours | 48 | zeitliche Interpolation |
+| weather.fogProbability | 0,12 / 0,02 | je Zelle/Epoche in 40–65° absoluter Breite / sonst |
+| weather.reefThresholdKn | 34 | automatische Sturmreaktion |
+| weather.heavyThresholdKn | 50 | Schwerwetterfahrt |
+| weather.wearMultiplierReef | 2 | normaler Verschleiß ×2 |
+| weather.wearMultiplierHeavy | 4 | normaler Verschleiß ×4 statt ×2 |
+| weather.rerouteGain | 0,10 | Zeitersparnis für normale lokale Umfahrung |
+| weather.heavyDetourMax | 0,25 | maximal 25% Mehrzeit zum Vermeiden beobachteter Schwerwetterzone |
+| weather.rerouteCooldownHours | 6 | normale automatische Umplanung |
+
+Windstärkefaktor B-06 bei 32 kn 0,80, darüber linear weiter: 34→0,70; 50→0,35; 65→0,18. Keine zusätzliche Geschwindigkeitspönale doppelt anwenden. Bei Sturmwind ≥34 kn Sicht auf stormKm begrenzen; bei Regen (Systemgewicht w≥0,25) auf rainKm; Nebel auf fogKm; Minimum aller zutreffenden Klassen. Für weiche Übergänge bei Nebel normalisierte interpolierte Fog-Dichte f in [0,1], Sicht = clearKm × (1−f) + fogKm × f; kein sprunghafter Wechsel an Zellgrenze. Nacht nach Sichtklassen. Verschleißschwellen verwenden tatsächlichen Wind am gefahrenen Standort, nicht beobachtete entfernte Zonen. Ausguckhöhe selbst ändert keine Schiffsgeschwindigkeit.
+
+Wetterregionen (Längengrade in ° Ost, negative Werte West; Grenzen disjunkt je Systemtyp, Datumsgrenze korrekt behandeln; nur Ozean):
+- Gemäßigt: Nord-/Südatlantik −80..20; Nord-/Südpazifik 140..180 und −180..−80; südlicher Indischer Ozean 20..140. Jeweils 35–65° absolute Breite, Nordwinter Okt–März, Südwinter Apr–Sep; sonst Sommerwahrscheinlichkeit. An genau gemeinsamer Grenze stabile Regions-ID priorisieren.
+- Tropisch: Nordatlantik −85..−15 Juni–Nov; östlicher Nordpazifik −150..−90 Mai–Nov; westlicher Nordpazifik 100..180 Mai–Nov; nördlicher Indischer Ozean 45..100 Apr–Jun und Okt–Dez; südlicher Indischer Ozean 35..135 Nov–Apr; Südpazifik 135..180 und −180..−130 Nov–Apr. 8–25° absolute Breite, jeweilige Hemisphäre. Saisonfenster sind Modellannahmen; kein Anspruch auf exakte Frequenz. Parameter vor P05-Langzeitabnahme anhand Reisezeiten, Versorgungsausfällen und Rentabilität prüfen.
