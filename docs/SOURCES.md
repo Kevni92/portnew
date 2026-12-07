@@ -2,6 +2,8 @@
 - Historische saisonale Seefahrt, Monsun, Manila-Galeonen, Kaprouten: https://www.cambridge.org/core/journals/journal-of-global-history/article/seasonality-of-empire-coping-with-the-intermittence-of-the-global-in-portuguese-asia-and-beyond-15001650/462F6EF614C7EE61F6751B5601206319 .
 - Sklavenhandel: https://www.slavevoyages.org/ als Rechercheeinstieg; Lizenz für konkrete Datenexporte vor Redistribution prüfen. Menschen historisch korrekt benennen.
 - Hafenmetadaten: je Hafen historische Quelle/Zeitraum und Koordinaten nachweisen; Schätzungen markieren. Keine unüberprüften heutigen politischen Grenzen.
+- Safawidische Handelswege: [Encyclopaedia Iranica, „Commerce vi. In the Safavid and Qajar periods“](https://www.iranicaonline.org/articles/commerce-vi/) belegt Seidenwege von Qazvin über Tabriz nach Erzurum sowie über Hamadan nach Bagdad/Mosul und Aleppo; zudem die Route Semnan–Teheran–Qom–Kashan–Isfahan. [„Caravan“](https://www.iranicaonline.org/articles/aravan-pers/) beschreibt Tabriz–Diyarbakir–Birecik–Aleppo und die Verknüpfung des Safawidischen Karawanensystems mit den osmanischen Handelszentren. Für die Route Istanbul–Tabriz dient [„French Travelers in Persia, 1600–1730“](https://www.iranicaonline.org/articles/france-vii-french-travelers-in-persia-1600-1730/) als ergänzender Beleg für Reisewege über Anatolien, Erzurum und Tabriz.
+- Via Regia: Das [Institut für Sächsische Geschichte und Volkskunde (ISGV), „Reisen in der Frühen Neuzeit“](https://reise.isgv.de/reisen/) nennt die West-Ost-Trasse über Leipzig; von dort verlief eine Verbindung über Naumburg und Erfurt nach Frankfurt. Es beschreibt Leipzigs Messen und die unbefestigten, wetterabhängigen Wege des 17. Jahrhunderts. Die Karte verbindet deshalb nur diese belegten Knoten schematisch; sie zeigt keine standardisierte Straßenoberfläche.
 - Assets: eigene prozedurale Geometrie bevorzugt; externe CC0/CC-BY/kompatible Lizenzen nur nach Prüfung des konkreten Assets. Importierte Assets stehen mit Titel, Urhebern, Lizenz und Änderungen in [ATTRIBUTIONS.md](../ATTRIBUTIONS.md). Nichtkommerzielle oder unklare Lizenz nicht übernehmen.
 
 ## Globusdaten
@@ -15,6 +17,12 @@
 Alle Raster benutzen die volle Welt in equirektangularer WGS-84-Anordnung. Die westliche Bildkante liegt bei −180°, die obere bei +90°. Für den Pixel mit Spaltenindex `x` und Zeilenindex `y` gilt `lon = (x + 0.5) * 360 / Breite - 180` und `lat = 90 - (y + 0.5) * 180 / Höhe`. Der Ausgangsdatensatz ETOPO verwendet EGM2008 für die vertikale Bezugsfläche. Landform und Höhen stammen aus heutigen Datensätzen. Politische Grenzen fehlen. Enge Flüsse, Kanäle und Ankerplätze brauchen für die Navigation zusätzliche Daten.
 
 Die Farbtextur und die Höhenkarte mitteln das ursprüngliche 60″-Raster. Meeresfarbe entsteht aus der ETOPO-Bathymetrie. Landfarben sind kartografisch stilisiert. Der Reliefkontrast dient der visuellen Lesbarkeit.
+
+## Historische Handelsstraßen
+
+`src/data/historical-trade-routes.ts` enthält erweiterbare, quellenbezogene Korridore für den Zeitraum um 1650. Jeder Korridor hat eine stabile ID, eine Folge von Marktorten mit Koordinaten, Zeitraum, Verkehrsart, beispielhaften Warengruppen und Quellen-URLs. Die Daten umfassen persische Seide nach Aleppo, Tabriz–Erzurum–Aleppo, Anatolien–Persien und Via Regia Frankfurt–Erfurt–Leipzig. `src/render/trade-routes.ts` stellt die Folgen als dezente Großkreislinien auf dem Globus dar; zusätzliche Datensätze können der Zeichenfunktion übergeben werden.
+
+Die Quellen belegen Handelsverbindungen und Reiseachsen, aber keine exakten, durchgehend vermessenen Straßenverläufe. Die Linien verbinden ausgewählte Knoten schematisch; sie sind keine Wegfindungsgraphen und belegen weder ein jährliches Verkehrsvolumen noch sichere oder ununterbrochene Passage. Güterlisten sind illustrative Beispiele, keine vollständigen Frachtstatistiken. Das Modell zeigt bewusst ein Netz miteinander verbundener Routen statt einer vermeintlich einzelnen „Seidenstraße“. Die Koordinaten dienen der Übersichtskarte, nicht einer präzisen historischen Kartierung.
 
 ### Datensätze und Prüfsummen
 

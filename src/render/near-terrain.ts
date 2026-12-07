@@ -39,12 +39,9 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
   mesh.visible = false;
   const point = new Vector3();
 
-  let sampledMask: ImageData | undefined;
-
   function update(bounds: GeoBounds, spanKm: number, layers: CoastLayers, rivers: readonly RiverLine[]): void {
     coastReady.value = Number(!!layers.base);
     distanceReady.value = 0;
-    sampledMask = undefined;
     if (layers.base && context) {
       paintCoast(layers, context, bounds, spanKm);
       paintRivers(rivers, context, bounds, spanKm);
@@ -57,7 +54,6 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
         coastWorkspace ??= new Float32Array(maskResolution * maskResolution);
         encodeShoreDistance(image.data, maskResolution, maskResolution, dx, dy, coastWorkspace);
         context.putImageData(image, 0, 0);
-        sampledMask = image;
       }
       coastTexture.needsUpdate = true;
     }
@@ -87,9 +83,5 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
     mesh.geometry = geometry;
   }
 
-  function sampleMask(): ImageData | undefined {
-    return coastReady.value ? (sampledMask ??= context?.getImageData(0, 0, maskResolution, maskResolution)) : undefined;
-  }
-
-  return { mesh, update, sampleMask };
+  return { mesh, update };
 }
