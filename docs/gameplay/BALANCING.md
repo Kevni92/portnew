@@ -100,7 +100,7 @@ Alle anderen Haushaltsraten 100%; Gewerberaten unverändert. Bevölkerungsanteil
 | Danzig, Riga | Getreide, Holz | Wein |
 | Stockholm | Eisen, Holz | Tuch |
 | Bordeaux, Nantes, Lissabon, Cádiz | Wein | Tuch |
-| Bridgetown, Recife, Salvador | Zucker | Tuch, Werkzeuge |
+| Bridgetown, Recife (recife-mauritsstad), Salvador | Zucker | Tuch, Werkzeuge |
 
 Regionseinträge zuerst, dann Hafenausnahmen. Nicht genannte Güter normal. Explizite Importausnahmen mit Zufuhr 0: Zucker/Gewürze Europa, Wein Asien. Diese Einträge sind Marktstart-/Hinterlandannahmen, keine Standorterlaubnis für Plantagen. Herkunfts- und Verbrauchsmengen werden im Ledger sichtbar gemacht.
 
@@ -210,7 +210,7 @@ Alle Preise in G. Fracht in 100-kg-Losen, Proviant in kg (separat). Referenz kn 
 | ship.minDepartureCondition | 50 | % |
 | repair.pricePerPoint | 0,003 | Faktor × Klassenpreis je fehlendem Prozentpunkt |
 | repair.pointsPerDay | 2 | Zustandspunkte pro Tag, Dauer auf volle Tage |
-| rescue.speedKn | 1,5 | Hilfsfahrt, lokale Grenzen beachten |
+| rescue.speedKn | 1,5 | Obergrenze; zusätzlich normale effektive Geschwindigkeit des Verbands beachten |
 | rescue.fee | 100 | G je Schiff/Notfahrtereignis |
 | rescue.missingCostMultiplier | 2 | nicht gedeckte Betriebskosten/Notproviant |
 | start.provisionKg | 0 | Startpinasse |
