@@ -35,6 +35,7 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
   mesh.visible = false;
 
   function update(bounds: GeoBounds, spanKm: number): void {
+    performance.mark('portnew:terrain-request', { detail: { id: latestId + 1 } });
     jobs.request({ id: ++latestId, bounds, spanKm, assets: new URL(assets, document.baseURI).href });
   }
 
@@ -80,7 +81,7 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
         displayedBounds = activeBounds!;
         updateGeometry(displayedBounds);
         available = true;
-        performance.mark('portnew:terrain-ready');
+        performance.mark('portnew:terrain-ready', { detail: { id: result.id } });
         onReady(true);
       }
     } else if (result.id === latestId) onReady(false);
