@@ -2,6 +2,8 @@
 
 [P01](https://github.com/Kevni92/portnew/issues/2) liefert einen drehbaren und zoombaren Globus mit physischen Küstenlinien, NOAA-Höhenrelief und einem kuratierten Hafenkatalog für den Spielstart um 1650. Hafenmarker und Beschriftungen berücksichtigen Perspektive, Zoom und Sichtbarkeit. Häfen lassen sich auf der Karte sowie über die Hafenliste auswählen. Der Produktionsstand wurde im Browser unter einem Pages-Unterpfad geprüft.
 
+Die Weltkarte füllt den Viewport, mit Hafeninspektor und Kartensteuerung als Overlays. Die Drag-Bewegung skaliert mit dem Ausschnitt. Hafenbeschriftungen und größere Marker-Trefferflächen dienen der Auswahl. Die Nahansicht kombiniert ein dichteres, geneigtes Gelände-Mesh mit Vektorküsten und reicht bis zu einem Ausschnitt von 350 m. „Schiffsansicht“ zeigt eine maßstäbliche 25-m-Pinasse vor IJmuiden als Modellvorschau.
+
 Die Kartendaten liegen lokal im Build. Der reproduzierbare Import und die Quellen stehen in [SOURCES.md](SOURCES.md) und [ATTRIBUTIONS.md](../ATTRIBUTIONS.md). Die geografische Basis verwendet heutige physische Küstenlinien als historische Näherung. Die Häfen enthalten für die spätere Simulation gekennzeichnete Modellwerte.
 
 Die Weltkarte ist auf [GitHub Pages](https://kevni92.github.io/portnew/) veröffentlicht. Der [erste erfolgreiche Deploy](https://github.com/Kevni92/portnew/actions/runs/47855821028) stammt aus dem [P01-Merge](https://github.com/Kevni92/portnew/pull/11).

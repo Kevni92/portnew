@@ -1,7 +1,6 @@
 import {
   AmbientLight,
   DirectionalLight,
-  MathUtils,
   Mesh,
   MeshPhongMaterial,
   PerspectiveCamera,
@@ -10,18 +9,23 @@ import {
   SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
-  Vector2,
   WebGLRenderer,
 } from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { Texture } from 'three';
 import type { HistoricalPort } from '../data/ports';
-import { geographicPosition } from './coordinates';
+import { loadCoastAtlas } from './coast-detail';
+import { facesCamera, geographicPosition } from './coordinates';
+import { bindMapInput } from './map-input';
+import {
+  cameraFrame, detailBounds, overviewSpanKm, panView, terrainSpanKm, zoomSpan,
+} from './map-view';
+import type { GeoBounds, MapView } from './map-view';
+import { createNearTerrain } from './near-terrain';
 import { createPortLayer } from './port-layer';
+import { createShipPreview, previewLocation } from './ship-preview';
 
-const startingDistance = 3.2;
-const minimumDistance = 1.22;
-const maximumDistance = 6.4;
 const assets = `${import.meta.env.BASE_URL}geography/`;
+const overview: MapView = { latitude: 31, longitude: -23, spanKm: overviewSpanKm };
 
 interface GlobeOptions {
   canvas: HTMLCanvasElement;
@@ -31,10 +35,11 @@ interface GlobeOptions {
   selectedId: string;
   onSelect: (port: HistoricalPort) => void;
   onAvailability: (message?: string) => void;
+  onView: (spanKm: number, previewVisible: boolean, detailMessage?: string) => void;
 }
 
 export async function mountGlobe(options: GlobeOptions) {
-  const { canvas, viewport, labels, ports, onSelect, onAvailability } = options;
+  const { canvas, viewport, labels, ports, onSelect, onAvailability, onView } = options;
   let renderer: WebGLRenderer;
   try {
     const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
@@ -46,54 +51,82 @@ export async function mountGlobe(options: GlobeOptions) {
   }
 
   const loader = new TextureLoader();
-  const textures = await Promise.allSettled([
+  const results = await Promise.allSettled([
     loader.loadAsync(`${assets}world-albedo.webp`),
     loader.loadAsync(`${assets}world-elevation.png`),
+    loader.loadAsync(`${assets}world-landmask.png`),
   ]);
 
-  const [albedo, elevation] = textures;
-  if (albedo?.status !== 'fulfilled' || elevation?.status !== 'fulfilled') {
-    for (const result of textures) if (result.status === 'fulfilled') result.value.dispose();
+  const [albedo, elevation, landMask] = results;
+  if (albedo?.status !== 'fulfilled' || elevation?.status !== 'fulfilled' || landMask?.status !== 'fulfilled') {
+    for (const result of results) if (result.status === 'fulfilled') result.value.dispose();
     renderer.dispose();
     onAvailability('Die Kartendaten konnten nicht geladen werden. Die Hafenliste bleibt verfügbar.');
     return undefined;
   }
 
-  albedo.value.colorSpace = SRGBColorSpace;
-  albedo.value.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
-  albedo.value.wrapS = RepeatWrapping;
+  function configureColor(texture: Texture): void {
+    texture.colorSpace = SRGBColorSpace;
+    texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+    texture.wrapS = RepeatWrapping;
+  }
+  configureColor(albedo.value);
   elevation.value.wrapS = RepeatWrapping;
+  landMask.value.wrapS = RepeatWrapping;
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(38, 1, 0.015, 20);
-  const controls = new OrbitControls(camera, canvas);
-  controls.enablePan = false;
-  controls.minDistance = minimumDistance;
-  controls.maxDistance = maximumDistance;
-  controls.rotateSpeed = 0.45;
-  controls.zoomSpeed = 0.65;
-
   const earth = new Mesh(
     new SphereGeometry(1, 192, 96),
     new MeshPhongMaterial({
       map: albedo.value,
       displacementMap: elevation.value,
-      displacementScale: 0.008,
+      displacementScale: 0.007,
       shininess: 12,
       specular: '#0a1215',
     }),
   );
-  const sunlight = new DirectionalLight('#fff1d2', 1.1);
-  scene.add(earth, new AmbientLight('#eff9ff', 1.2), sunlight);
-  const markers = createPortLayer(ports, labels);
-  scene.add(markers.group);
+  const terrain = createNearTerrain(albedo.value, elevation.value, landMask.value);
+  const sunlight = new DirectionalLight('#fff1d2', 1.22);
+  sunlight.position.set(1.7, 2.8, 1.5);
+  const markers = createPortLayer(ports, labels, onSelect);
+  const ship = createShipPreview();
+  scene.add(earth, terrain.mesh, markers.group, ship, new AmbientLight('#eff9ff', 1.12), sunlight);
 
   let selectedId = options.selectedId;
+  let view = overview;
   let active = true;
   let frame: number | undefined;
   let renderedWidth = 0;
   let renderedHeight = 0;
   let renderedPixelRatio = 0;
+  let bounds: GeoBounds | undefined;
+  let coastState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+  let detailLoaded = false;
+
+  function requestDetails(): void {
+    if (!detailLoaded && view.spanKm < 3800 && renderer.capabilities.maxTextureSize >= 8192) {
+      detailLoaded = true;
+      void loader.loadAsync(`${assets}world-albedo-detail.webp`).then((texture) => {
+        configureColor(texture);
+        earth.material.map = texture;
+        terrain.mesh.material.map = texture;
+        invalidate();
+      }).catch(() => { /* The base color still covers the same area. */ });
+    }
+    if (coastState === 'idle' && view.spanKm < 1400) {
+      coastState = 'loading';
+      void loadCoastAtlas(`${assets}world-coast.pnc`).then((atlas) => {
+        terrain.setCoast(atlas);
+        coastState = 'ready';
+        bounds = undefined;
+        invalidate();
+      }).catch(() => {
+        coastState = 'failed';
+        invalidate();
+      });
+    }
+  }
 
   function render(): void {
     const width = viewport.clientWidth;
@@ -104,16 +137,43 @@ export async function mountGlobe(options: GlobeOptions) {
       renderedWidth = width;
       renderedHeight = height;
       renderedPixelRatio = pixelRatio;
-      camera.aspect = width / height;
-      camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(19)) / Math.min(1, camera.aspect)));
-      camera.updateProjectionMatrix();
       renderer.setPixelRatio(pixelRatio);
       renderer.setSize(width, height, false);
     }
+
+    const { altitude, tilt, aspect, fov } = cameraFrame(view.spanKm, width, height);
+    const focus = geographicPosition(view.latitude, view.longitude);
+    const north = geographicPosition(view.latitude + 90, view.longitude);
+    camera.position.copy(focus).multiplyScalar(1 + altitude)
+      .addScaledVector(north, -altitude * Math.tan(tilt));
+    camera.lookAt(focus);
+    camera.aspect = aspect;
+    camera.fov = fov;
+    camera.near = Math.max(0.0005, altitude / 4);
+    camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-    sunlight.position.copy(camera.position).addScalar(0.9);
-    markers.update(camera, width, height, selectedId);
+
+    requestDetails();
+    terrain.mesh.visible = view.spanKm <= terrainSpanKm;
+    earth.visible = !terrain.mesh.visible;
+    if (terrain.mesh.visible) {
+      const nextBounds = detailBounds(view, width, height, bounds);
+      if (nextBounds !== bounds) {
+        terrain.update(nextBounds);
+        bounds = nextBounds;
+      }
+    }
+
+    const localShip = ship.position.clone().project(camera);
+    ship.visible = view.spanKm <= 55 && facesCamera(ship.position, camera.position)
+      && Math.abs(localShip.x) <= 1 && Math.abs(localShip.y) <= 1
+      && localShip.z >= -1 && localShip.z <= 1;
+    markers.update(camera, width, height, selectedId, view.spanKm);
     renderer.render(scene, camera);
+    const coastMessage = coastState === 'loading' ? 'Küstendetails werden geladen.'
+      : coastState === 'failed' ? 'Die detaillierte Küstenlinie konnte nicht geladen werden.'
+        : undefined;
+    onView(view.spanKm, ship.visible, terrain.mesh.visible ? coastMessage : undefined);
   }
 
   function invalidate(): void {
@@ -125,85 +185,42 @@ export async function mountGlobe(options: GlobeOptions) {
   }
 
   function reset(): void {
-    camera.position.copy(geographicPosition(31, -23, startingDistance));
-    controls.update();
+    view = overview;
     invalidate();
   }
 
   function zoom(factor: number): void {
-    camera.position.setLength(MathUtils.clamp(camera.position.length() * factor, minimumDistance, maximumDistance));
-    controls.update();
+    view = { ...view, spanKm: zoomSpan(view.spanKm, factor) };
     invalidate();
   }
 
-  function select(port: HistoricalPort, center = false): void {
+  function select(port: HistoricalPort, spanKm?: number): void {
     selectedId = port.id;
-    if (center) {
-      camera.position.copy(geographicPosition(port.latitude, port.longitude, Math.min(2.5, camera.position.length())));
-      controls.update();
-    }
+    if (spanKm !== undefined) view = { latitude: port.latitude, longitude: port.longitude, spanKm };
     invalidate();
   }
 
-  function pick(event: PointerEvent): HistoricalPort | undefined {
-    const bounds = canvas.getBoundingClientRect();
-    const ndc = new Vector2(
-      2 * (event.clientX - bounds.left) / bounds.width - 1,
-      1 - 2 * (event.clientY - bounds.top) / bounds.height,
-    );
-    return markers.pick(camera, ndc);
+  function showShip(): void {
+    view = previewLocation;
+    invalidate();
   }
 
-  let press: { pointerId: number; x: number; y: number; moved: boolean } | undefined;
-  canvas.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary || event.button !== 0) {
-      press = undefined;
-      return;
-    }
-    press = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
-  });
-  canvas.addEventListener('pointermove', (event) => {
-    if (press?.pointerId === event.pointerId) {
-      press.moved ||= Math.hypot(event.clientX - press.x, event.clientY - press.y) > 5;
-    }
-    if (event.pointerType === 'mouse') {
-      canvas.style.cursor = press?.moved ? 'grabbing' : pick(event) ? 'pointer' : 'grab';
-    }
-  });
-  canvas.addEventListener('pointerup', (event) => {
-    if (press?.pointerId === event.pointerId && !press.moved
-        && Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 5) {
-      const port = pick(event);
-      if (port) onSelect(port);
-    }
-    press = undefined;
-  });
-  canvas.addEventListener('pointercancel', () => { press = undefined; });
-
-  viewport.addEventListener('keydown', (event) => {
-    if (event.target !== viewport) return;
-    if (event.key === '+' || event.key === '=') zoom(0.82);
-    else if (event.key === '-') zoom(1.22);
-    else if (event.key === 'Home') reset();
-    else {
-      const changes: Record<string, [number, number]> = {
-        ArrowLeft: [0, -8],
-        ArrowRight: [0, 8],
-        ArrowUp: [8, 0],
-        ArrowDown: [-8, 0],
-      };
-      const change = changes[event.key];
-      if (!change) return;
-      const distance = camera.position.length();
-      const latitude = MathUtils.radToDeg(Math.asin(camera.position.y / distance));
-      const longitude = MathUtils.radToDeg(Math.atan2(-camera.position.z, camera.position.x));
-      camera.position.copy(geographicPosition(MathUtils.clamp(latitude + change[0], -88, 88), longitude + change[1], distance));
-      controls.update();
+  bindMapInput(canvas, viewport, {
+    pan: (x, y) => {
+      view = panView(view, x, y, Math.min(viewport.clientWidth, viewport.clientHeight));
       invalidate();
-    }
-    event.preventDefault();
+    },
+    zoom,
+    reset,
+    pick: (event) => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
+      const port = markers.pick(camera, event.clientX - rect.left, event.clientY - rect.top,
+        rect.width, rect.height, event.pointerType === 'touch' ? 23 : 13);
+      if (port && event.type === 'pointerup') onSelect(port);
+      return port !== undefined;
+    },
   });
-
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
     active = false;
@@ -215,11 +232,9 @@ export async function mountGlobe(options: GlobeOptions) {
     invalidate();
   });
 
-  controls.addEventListener('change', invalidate);
   new ResizeObserver(invalidate).observe(viewport);
   window.addEventListener('resize', invalidate);
   onAvailability();
-  reset();
-
-  return { select, zoom, reset };
+  invalidate();
+  return { select, zoom, reset, showShip };
 }

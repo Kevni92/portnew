@@ -33,3 +33,14 @@ python3.12 -m venv /tmp/portnew-geography-env
 /tmp/portnew-geography-env/bin/python -m pip install -r tools/geography-requirements.txt
 /tmp/portnew-geography-env/bin/python tools/build_geography.py --cache /tmp/portnew-geography-cache
 ```
+
+## Küstendetails und Zoom-Textur
+
+Die Detailansicht verwendet die gemeinfreien Land- und Seepolygone im Maßstab 1:10 Mio. Aus ihnen entstehen eine Farbtextur mit 8192 × 4096 Pixeln und ein binärer Küstenatlas. Die Farbtextur kombiniert dieselben Vektoren mit NOAA ETOPO wie die Übersicht. Im Nahzoom rastert der Client die Vektoren für den jeweiligen Blickbereich und legt sie auf ein dichteres Gelände-Mesh. Das Geländeraster und die Küsten sind geografische Näherungen. Kleine Hafenbecken, historische Uferverläufe und einzelne Gebäude liegen unterhalb der Auflösung dieser Quellen.
+
+| Eingabe | Version | SHA-256 |
+|---|---|---|
+| [Natural Earth 1:10 Mio. Land](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_land.zip) | 5.1.1 | `e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc` |
+| [Natural Earth 1:10 Mio. Seen](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_lakes.zip) | 5.0.0 | `0803a06f9c3cb4671d89b68c48b142aad9366ba40f665245e12a913fbc61722a` |
+
+`python -B tools/build_geography_detail.py --cache /pfad/zum/geodaten-cache` erzeugt `world-albedo-detail.webp` und `world-coast.pnc`. Der gzip-komprimierte Atlas enthält Kacheln von jeweils 10 × 10 Grad mit Landkonturen und Seepolygonen. Die Positionsauflösung des Atlasformats beträgt rund 17 m am Äquator. Die kartografische Genauigkeit richtet sich nach dem Vektordatensatz.
