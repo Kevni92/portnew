@@ -4,6 +4,6 @@
 
 Die Kartendaten liegen lokal im Build. Der reproduzierbare Import und die Quellen stehen in [SOURCES.md](SOURCES.md) und [ATTRIBUTIONS.md](../ATTRIBUTIONS.md). Die geografische Basis verwendet heutige physische Küstenlinien als historische Näherung. Die Häfen enthalten für die spätere Simulation gekennzeichnete Modellwerte.
 
-Der Build von `main` ist weiterhin für GitHub Pages vorbereitet. Das öffentliche Erstdeployment wartet auf die einmalige Auswahl der Quelle **GitHub Actions** in den Repository-Einstellungen.
+Die Weltkarte ist auf [GitHub Pages](https://kevni92.github.io/portnew/) veröffentlicht. Der [erste erfolgreiche Deploy](https://github.com/Kevni92/portnew/actions/runs/47855821028) stammt aus dem [P01-Merge](https://github.com/Kevni92/portnew/pull/11).
 
 Als Nächstes folgt [P02](https://github.com/Kevni92/portnew/issues/3) mit Simulationskern, Spieluhr und manuellem Handel.
