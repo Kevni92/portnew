@@ -1,86 +1,35 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, Mesh, MeshPhongMaterial, PlaneGeometry, Vector3 } from 'three';
 import type { Texture } from 'three';
 import { paintCoast } from './coast-detail';
+import { encodeShoreDistance } from './shore-distance';
+import { applySurfaceLook } from './surface-look';
+import type { SurfaceClock } from './surface-look';
 import { geographicPosition } from './coordinates';
 import type { GeoBounds } from './map-view';
 
-const segments = 72;
-const maskResolution = 1024;
+const segments = 112;
+const maskResolution = 2048;
 const heightScale = 0.00138;
 
-export function createNearTerrain(albedo: Texture, elevation: Texture, landMask: Texture) {
+export function createNearTerrain(albedo: Texture, elevation: Texture, landMask: Texture, clock: SurfaceClock) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = maskResolution;
-  const context = canvas.getContext('2d', { alpha: false });
+  const context = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
   if (!context) throw new Error('Die Küstenmaske konnte nicht gezeichnet werden');
 
   const coastTexture = new CanvasTexture(canvas);
   const coastReady = { value: 0 };
   let atlas: DataView | undefined;
+  let coastWorkspace: Float32Array | undefined;
   const material = new MeshPhongMaterial({
     map: albedo,
     displacementMap: elevation,
     displacementScale: heightScale,
-    bumpMap: elevation,
-    bumpScale: 0.0007,
     shininess: 12,
     specular: '#131b1c',
   });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.nearCoast = { value: coastTexture };
-    shader.uniforms.coastReady = coastReady;
-    shader.uniforms.overviewLand = { value: landMask };
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec2 coastUv;\nvarying vec2 vCoast;\nvarying vec3 vTerrainPoint;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCoast = coastUv;\nvTerrainPoint = position;');
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-uniform sampler2D nearCoast;
-uniform float coastReady;
-uniform sampler2D overviewLand;
-varying vec2 vCoast;
-varying vec3 vTerrainPoint;
-
-float terrainHash(vec3 p) {
-  p = fract(p * 0.3183099 + 0.1) * 17.0;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-float terrainNoise(vec3 point) {
-  vec3 cell = floor(point);
-  vec3 f = fract(point);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(mix(terrainHash(cell), terrainHash(cell + vec3(1,0,0)), f.x),
-        mix(terrainHash(cell + vec3(0,1,0)), terrainHash(cell + vec3(1,1,0)), f.x), f.y),
-    mix(mix(terrainHash(cell + vec3(0,0,1)), terrainHash(cell + vec3(1,0,1)), f.x),
-        mix(terrainHash(cell + vec3(0,1,1)), terrainHash(cell + vec3(1,1,1)), f.x), f.y), f.z);
-}
-float terrainGrain(float scale) {
-  vec3 point = vTerrainPoint * scale;
-  float footprint = max(length(dFdx(point)), length(dFdy(point)));
-  return (terrainNoise(point) - 0.5) * (1.0 - smoothstep(0.25, 0.75, footprint));
-}
-`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
-float previousLand = texture2D(overviewLand, vMapUv).r;
-float coast = smoothstep(0.28, 0.72, texture2D(nearCoast, vCoast).r);
-float land = mix(previousLand, coast, coastReady);
-vec3 water = mix(vec3(0.008, 0.037, 0.055), diffuseColor.rgb, 1.0 - previousLand);
-vec3 ground = mix(vec3(0.109, 0.146, 0.073), diffuseColor.rgb, previousLand);
-float broadGrain = terrainGrain(18000.0);
-float fineGrain = terrainGrain(148000.0);
-float surfaceGrain = terrainGrain(860000.0);
-vec2 shoreStep = vec2(0.013, 0.0);
-float coastSpread = max(max(texture2D(nearCoast, vCoast + shoreStep.xy).r,
-                            texture2D(nearCoast, vCoast - shoreStep.xy).r),
-                        max(texture2D(nearCoast, vCoast + shoreStep.yx).r,
-                            texture2D(nearCoast, vCoast - shoreStep.yx).r));
-water = mix(water, vec3(0.027, 0.115, 0.122), max(0.0, coastSpread - land) * 0.28 * coastReady);
-water *= 1.0 + broadGrain * 0.15 + fineGrain * 0.19 + surfaceGrain * 0.11;
-ground *= 1.0 + broadGrain * 0.32 + fineGrain * 0.26;
-diffuseColor.rgb = mix(water, ground, land);
-`);
-  };
+  const distanceReady = { value: 0 };
+  applySurfaceLook(material, landMask, clock, { texture: coastTexture, ready: coastReady, distanceReady });
 
   const grid = new PlaneGeometry(1, 1, segments, segments);
   const mesh = new Mesh(new BufferGeometry(), material);
@@ -91,6 +40,16 @@ diffuseColor.rgb = mix(water, ground, land);
   function update(bounds: GeoBounds): void {
     if (atlas && context) {
       paintCoast(atlas, context, bounds);
+      const westEast = Math.cos((bounds.north + bounds.south) * Math.PI / 360);
+      const dx = (bounds.east - bounds.west) * 111195 * Math.max(0.01, westEast) / maskResolution;
+      const dy = (bounds.north - bounds.south) * 111195 / maskResolution;
+      distanceReady.value = Number(Math.max(dx, dy) < 38);
+      if (distanceReady.value) {
+        const image = context.getImageData(0, 0, maskResolution, maskResolution);
+        coastWorkspace ??= new Float32Array(maskResolution * maskResolution);
+        encodeShoreDistance(image.data, maskResolution, maskResolution, dx, dy, coastWorkspace);
+        context.putImageData(image, 0, 0);
+      }
       coastTexture.needsUpdate = true;
     }
 

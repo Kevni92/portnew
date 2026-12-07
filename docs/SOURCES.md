@@ -44,3 +44,7 @@ Die Detailansicht verwendet die gemeinfreien Land- und Seepolygone im Maßstab 1
 | [Natural Earth 1:10 Mio. Seen](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_lakes.zip) | 5.0.0 | `0803a06f9c3cb4671d89b68c48b142aad9366ba40f665245e12a913fbc61722a` |
 
 `python -B tools/build_geography_detail.py --cache /pfad/zum/geodaten-cache` erzeugt `world-albedo-detail.webp` und `world-coast.pnc`. Der gzip-komprimierte Atlas enthält Kacheln von jeweils 10 × 10 Grad mit Landkonturen und Seepolygonen. Die Positionsauflösung des Atlasformats beträgt rund 17 m am Äquator. Die kartografische Genauigkeit richtet sich nach dem Vektordatensatz.
+
+## Gestaltung vor IJmuiden und in Amsterdam
+
+Die Nahansicht zeigt die für die Nordseeküste bei IJmuiden typischen [Sandstrände](https://www.ijmuiden.nl/en/beach/) und [Dünen](https://www.iamsterdam.com/en/explore/area/water-history/cycleseeing-route) als stilisierte Materialien entlang der Vektorküste. Strandbreite, Brandung und Felder sind prozedural gestaltet. Das Amsterdamer Hafenviertel ist eine kleine stilisierte Szene mit eigener Geometrie. Sie ist von den Geodaten und der späteren Navigation getrennt.

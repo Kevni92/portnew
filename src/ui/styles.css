@@ -28,7 +28,7 @@ button, select { font: inherit; }
 .world { position: fixed; height: 100dvh; overflow: hidden; isolation: isolate; }
 .world-viewport {
   overflow: hidden;
-  background: radial-gradient(ellipse at 42% 45%, #19343a 0%, #0c2027 60%, #08151c 100%);
+  background: #04070d;
 }
 .world-viewport canvas { display: block; cursor: grab; touch-action: none; }
 #world-labels { z-index: 1; pointer-events: none; overflow: hidden; }
@@ -164,3 +164,5 @@ button:disabled { opacity: 0.45; cursor: default; }
   .harbor-body { max-height: min(43dvh, 23rem); }
   .map-controls { top: calc(var(--safe-top) + 3.7rem); right: var(--safe-right); bottom: auto; }
 }
+
+#world-sky { pointer-events: none; }

@@ -2,7 +2,7 @@ export const earthRadiusKm = 6371;
 export const overviewSpanKm = 9800;
 export const minimumSpanKm = 0.35;
 export const maximumSpanKm = 16500;
-export const terrainSpanKm = 550;
+export const terrainSpanKm = 1500;
 
 const radiansPerDegree = Math.PI / 180;
 const minimumCameraAltitude = 0.012;
@@ -49,7 +49,7 @@ export function cameraFrame(spanKm: number, width: number, height: number) {
 
 export function detailBounds(view: MapView, width: number, height: number, current?: GeoBounds): GeoBounds {
   const diagonal = Math.hypot(width, height) / Math.min(width, height);
-  const latitudePadding = view.spanKm * diagonal * 1.3 / (earthRadiusKm * radiansPerDegree);
+  const latitudePadding = view.spanKm * diagonal * 0.89 / (earthRadiusKm * radiansPerDegree);
   const edgeLatitude = Math.min(89.7, Math.abs(view.latitude) + latitudePadding);
   const longitudePadding = Math.min(170, latitudePadding / Math.max(0.035, Math.cos(edgeLatitude * radiansPerDegree)));
   if (current) {
@@ -61,19 +61,19 @@ export function detailBounds(view: MapView, width: number, height: number, curre
     const enoughLongitude = longitudeWidth >= 359.999
       || (longitude - longitudePadding > current.west && longitude + longitudePadding < current.east);
     if (enoughNorth && enoughSouth && enoughLongitude
-      && current.north - current.south <= latitudePadding * 10
-      && longitudeWidth <= longitudePadding * 10) return current;
+      && current.north - current.south <= latitudePadding * 5
+      && longitudeWidth <= longitudePadding * 5) return current;
   }
 
-  const latitudeStep = 2 ** Math.ceil(Math.log2(latitudePadding));
-  const longitudeStep = 2 ** Math.ceil(Math.log2(longitudePadding));
+  const latitudeStep = 2 ** Math.floor(Math.log2(latitudePadding));
+  const longitudeStep = 2 ** Math.floor(Math.log2(longitudePadding));
   const latCenter = Math.round(view.latitude / latitudeStep) * latitudeStep;
   const lonCenter = Math.round(view.longitude / longitudeStep) * longitudeStep;
-  const halfLon = Math.min(180, longitudeStep * 2);
+  const halfLon = Math.min(180, longitudePadding + longitudeStep * 1.25);
   return {
     west: lonCenter - halfLon,
     east: lonCenter + halfLon,
-    south: Math.max(-90, latCenter - latitudeStep * 2),
-    north: Math.min(90, latCenter + latitudeStep * 2),
+    south: Math.max(-90, latCenter - (latitudePadding + latitudeStep * 1.25)),
+    north: Math.min(90, latCenter + (latitudePadding + latitudeStep * 1.25)),
   };
 }
