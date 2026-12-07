@@ -23,7 +23,7 @@ Game-Design-Chat pflegt docs/gameplay/ in separaten Dokumentations-Branches und 
 ## Kopierbare Checkliste für Design-PRs
 - [ ] Spielerentscheidung, Scope, Nicht-Ziele und Phasenabgrenzung klar.
 - [ ] Regeln und Übergänge vollständig, Grenzfälle/Ablehnungen/Abbruch definiert.
-- [ ] Invarianten R-01 bis R-10 geprüft; jede relevante Abweichung explizit aufgelöst.
+- [ ] Invarianten R-01 bis R-11 geprüft; jede relevante Abweichung explizit aufgelöst.
 - [ ] Betroffene Mechaniken/Kanten benannt, Inputs/Outputs/Einheiten/Zeitpunkt konsistent.
 - [ ] Zeitablauf und Rückkopplungen ohne doppelte Buchungen oder rekursive Schleife.
 - [ ] Balanceparameter zentral erfasst; Beispiele numerisch geprüft.
@@ -39,4 +39,6 @@ Titel/Version/Phase/Issue · Spielerziel · Verfügbare Aktionen · Zustände/Ü
 ## Vorläufige P02/P03-Integration
 P02 ist als spezifizierter Prototypschnitt verwendbar. Die feste Testreise, aggregierte Haushaltskasse, regionale Hinterlandzufuhr, statische Bevölkerung und 12-Waren-Katalog sind explizite Übergangsverträge; ihre Ablösung durch P03–P05 muss vor der jeweiligen Implementierung spezifiziert werden. Keine P02-Regel unbemerkt auf späteres Endgame übertragen. P02-Rechenfälle S01–S04 sind im Design nachvollzogen bzw. definiert; tatsächliche Tests sind Aufgabe des Entwicklungsagenten.
 
-P03 schließt C01/C05/C06 für seine Phase und ergänzt C13–C15. P02-Testreisen werden durch P03-Wasserwege und Kosten ersetzt; P02-Marktkern bleibt. Temporäre Hafendienste, Crew-Vertragskosten und fertige Werftlieferungen müssen durch P04/P05 konkret abgelöst werden. Die Notdienstverbindlichkeit ist eine eng begrenzte, ausdrücklich dokumentierte Ausnahme ohne reguläre Kreditmechanik. S10–S15 definieren die phasenübergreifenden Abnahmefälle; tatsächliche Routengraph-, Browser- und Langzeittests bleiben offen.
+P03 schließt C01/C05/C06 für seine Phase und ergänzt C13–C15. P02-Testreisen werden durch P03-Wasserwege und Kosten ersetzt; P02-Marktkern bleibt. Temporäre Hafendienste, Crew-Vertragskosten und fertige Werftlieferungen müssen durch P04/P05 konkret abgelöst werden. Die Notdienstverbindlichkeit ist eine eng begrenzte, ausdrücklich dokumentierte Ausnahme ohne reguläre Kreditmechanik. S10–S19 definieren die phasenübergreifenden Abnahmefälle; tatsächliche Routengraph-, Browser- und Langzeittests bleiben offen.
+
+Bei neuen Mechaniken zusätzlich Informationsfluss prüfen: welche Daten besitzt der autoritative Zustand, welche kennt der jeweilige Akteur, welche sind nur veraltet/prognostiziert? R-11/C16/C17 sind insbesondere für NPC-Logik, Routenplanung, Statistik, UI, Speicherstände und spätere Serverprojektionen verbindlich. Keine globale Live-Wetterkenntnis durch neue Features einführen.
