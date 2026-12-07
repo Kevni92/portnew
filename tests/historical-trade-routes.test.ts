@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { historicalTradeRoutes } from '../src/data/historical-trade-routes';
-import { Texture } from 'three';
+import { Line, ShaderMaterial, Texture } from 'three';
 import { createTradeRoutes } from '../src/render/trade-routes';
 
 describe('Historische Handelsstraßen', () => {
@@ -27,7 +27,8 @@ describe('Historische Handelsstraßen', () => {
     expect(layer.group.children.map(({ name }) => name)).toEqual(['test-extension']);
     layer.setDetailView(true);
     layer.setDetailView(false);
-    layer.group.children[0]!.geometry.dispose();
-    layer.group.children[0]!.material.dispose();
+    const line = layer.group.children[0] as Line;
+    line.geometry.dispose();
+    (line.material as ShaderMaterial).dispose();
   });
 });
