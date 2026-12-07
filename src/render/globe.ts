@@ -17,7 +17,6 @@ import { createAmsterdamScene } from './amsterdam-scene';
 import { detailFiles, loadCoastAtlas } from './coast-detail';
 import type { CoastAtlas, CoastLayers } from './coast-detail';
 import { facesCamera, geographicPosition } from './coordinates';
-import { createForest } from './forest-detail';
 import { bindMapInput } from './map-input';
 import {
   cameraFrame, detailBounds, overviewSpanKm, panView, terrainSpanKm, zoomSpan,
@@ -27,6 +26,7 @@ import { createNearTerrain } from './near-terrain';
 import { createPortLayer } from './port-layer';
 import { loadRivers } from './river-overlay';
 import type { RiverLine } from './river-overlay';
+import { createTradeRoutes } from './trade-routes';
 import { createShipPreview, previewLocation } from './ship-preview';
 import { createAtmosphere, paintSpace } from './space';
 import { applySurfaceLook } from './surface-look';
@@ -111,10 +111,10 @@ export async function mountGlobe(options: GlobeOptions) {
   const sunlight = new DirectionalLight('#fff1d2', 1.22);
   sunlight.position.set(1.7, 2.8, 1.5);
   const markers = createPortLayer(ports, labels, onSelect);
+  const tradeRoutes = createTradeRoutes(elevation.value);
   const ship = createShipPreview();
   const town = createAmsterdamScene();
-  const forest = createForest(elevation.value);
-  scene.add(earth, terrain.mesh, atmosphere, markers.group, ship.mesh, town, forest.mesh,
+  scene.add(earth, terrain.mesh, atmosphere, markers.group, tradeRoutes.group, ship.mesh, town,
     new AmbientLight('#e7efff', 1.06), sunlight);
 
   let selectedId = options.selectedId;
@@ -188,7 +188,6 @@ export async function mountGlobe(options: GlobeOptions) {
         texture.wrapS = RepeatWrapping;
         surface.woodCover.value = texture;
         surface.coverReady.value = 1;
-        forest.setCover(texture);
         bounds = undefined;
         invalidate();
       }).catch(() => { /* Surface shades are still present in the base map. */ });
@@ -251,11 +250,6 @@ export async function mountGlobe(options: GlobeOptions) {
       const nextZoomKey = [2100, 1000, 650, 420, 140, 7].map((limit) => Number(view.spanKm <= limit)).join('');
       if (nextBounds !== bounds || nextZoomKey !== layerZoomKey) {
         terrain.update(nextBounds, view.spanKm, coastLayers, rivers);
-        if (view.spanKm <= 7 && surface.coverReady.value) {
-          const mask = terrain.sampleMask();
-          if (mask) forest.update(nextBounds, mask);
-          else forest.mesh.count = 0;
-        }
         bounds = nextBounds;
         layerZoomKey = nextZoomKey;
       }
@@ -269,8 +263,9 @@ export async function mountGlobe(options: GlobeOptions) {
 
     ship.mesh.visible = view.spanKm <= 55 && inFrame(ship.mesh.position);
     town.visible = view.spanKm <= 7 && inFrame(town.position, 2.8);
-    forest.mesh.visible = view.spanKm <= 7;
     atmosphere.visible = view.spanKm >= 3700;
+    tradeRoutes.group.visible = view.spanKm <= 6500;
+    tradeRoutes.setDetailView(terrain.mesh.visible);
     atmosphere.material.uniforms.strength!.value = Math.min(1, (view.spanKm - 3700) / 2800);
     clock.span.value = view.spanKm;
     markers.update(camera, width, height, selectedId, view.spanKm);

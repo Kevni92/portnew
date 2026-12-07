@@ -63,7 +63,7 @@ export function paintRivers(
       }
       path.lineTo(pixelX(coordinates.at(-2)!), pixelY(coordinates.at(-1)!));
       const metres = river.name === 'Rhine' ? 270 : river.name === 'Danube' ? 390 : riverWidths[river.rank - 1] ?? 55;
-      context.lineWidth = Math.max(spanKm > 480 ? 1.85 : 2.2, metres * pixelsPerMeter);
+      context.lineWidth = Math.max(spanKm > 480 ? 0.65 : spanKm > 120 ? 1.0 : 1.5, metres * pixelsPerMeter);
       context.stroke(path);
     }
   }

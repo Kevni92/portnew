@@ -117,14 +117,28 @@ export function paintCoast(layers: CoastLayers, context: CanvasRenderingContext2
           for (let ring = 0; ring < ringCount; ring += 1) {
             const count = bytes.getUint32(offset, true);
             offset += 4;
+            const points: [number, number, boolean][] = [];
             for (let point = 0; point < count; point += 1) {
               const lon = westEdge + (wide ? read24(bytes, offset) : bytes.getUint16(offset, true)) * unit;
               const lat = southEdge + (wide ? read24(bytes, offset + stride) : bytes.getUint16(offset + stride, true)) * unit;
               offset += stride * 2;
               const x = (lon - west) * pixelsPerLon;
               const y = (north - lat) * pixelsPerLat;
-              if (point === 0) path.moveTo(x, y);
-              else path.lineTo(x, y);
+              // Keep tile clipping edges fixed so neighbouring tiles remain watertight.
+              const boundary = lon <= westEdge + unit || lon >= westEdge + tileDegrees - unit
+                || lat <= southEdge + unit || lat >= southEdge + tileDegrees - unit;
+              points.push([x, y, boundary]);
+            }
+            if (points.length === 0) continue;
+            path.moveTo(points[0]![0], points[0]![1]);
+            for (let point = 1; point < points.length; point += 1) {
+              const current = points[point]!;
+              const next = points[(point + 1) % points.length]!;
+              if (spanKm <= 650 && !current[2] && !next[2]) {
+                path.quadraticCurveTo(current[0], current[1], (current[0] + next[0]) / 2, (current[1] + next[1]) / 2);
+              } else {
+                path.lineTo(current[0], current[1]);
+              }
             }
             path.closePath();
           }

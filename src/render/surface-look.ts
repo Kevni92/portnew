@@ -163,7 +163,7 @@ float lon = fract(vMapUv.x) * 360.0 - 180.0;
 float lat = vMapUv.y * 180.0 - 90.0;
 float holland = smoothstep(51.5, 52.15, lat) * (1.0 - smoothstep(52.8, 53.1, lat))
   * smoothstep(3.9, 4.35, lon) * (1.0 - smoothstep(5.18, 5.38, lon));
-beachRegion = holland * (1.0 - smoothstep(4.62, 4.72, lon)) * shoreDistanceReady * coastReady;
+beachRegion = shoreDistanceReady * coastReady;
 landColor = mix(vec3(0.082, 0.112, 0.048), landColor, smoothstep(0.15, 0.93, bakedLand));
 landColor *= 1.0 + mapGrain(4600.0) * 0.21 + mapGrain(72000.0) * 0.27 + mapGrain(530000.0) * 0.17;
 
@@ -177,7 +177,8 @@ vec2 border = min(fract(parcel), 1.0 - fract(parcel));
 float plot = mapHash(vec3(floor(parcel), 6.7));
 float landscape = mapNoise(vec3(meters * 0.0015, 5.2));
 float windbreaks = smoothstep(0.42, 0.7, landscape);
-float rowsVisible = holland * (1.0 - smoothstep(14.0, 72.0, mapSpan))
+float fertile = smoothstep(0.055, 0.13, landColor.g) * (1.0 - smoothstep(0.10, 0.20, landColor.r - landColor.g));
+float rowsVisible = max(holland, fertile * 0.48) * (1.0 - smoothstep(14.0, 72.0, mapSpan))
   * (1.0 - windbreaks * 0.9) * (1.0 - smoothstep(0.14, 0.48, woodland));
 float hedgeWidth = max(0.075, max(fwidth(parcel.x), fwidth(parcel.y)));
 float fields = rowsVisible * (1.0 - smoothstep(0.15, 0.7, hedgeWidth))
@@ -188,6 +189,14 @@ float foliage = 0.82 + mapGrain(82000.0) * 0.59 + mapGrain(440000.0) * 0.34;
 landColor = mix(landColor, vec3(0.052, 0.088, 0.040) * foliage, grove * 0.45);
 float hedge = (1.0 - smoothstep(0.015, 0.05 + hedgeWidth * 0.65, min(border.x, border.y))) * fields;
 landColor = mix(landColor, meadow, fields * 0.57) * (1.0 - 0.18 * hedge);
+// Woodland follows the geographic cover layer; noise adds canopy-scale variation.
+float canopy = smoothstep(0.16, 0.62, woodland) * (1.0 - smoothstep(120.0, 600.0, mapSpan));
+float canopyGrain = mapGrain(46000.0) * 0.50 + mapGrain(180000.0) * 0.45;
+landColor = mix(landColor, landColor * vec3(0.65, 0.85, 0.57) * (1.0 + canopyGrain), canopy * 0.55);
+// Arid colours retain their geography and receive subtle dune-like detail.
+float arid = smoothstep(0.025, 0.105, landColor.r - landColor.g) * (1.0 - smoothstep(0.12, 0.38, woodland));
+float duneGrain = mapGrain(21000.0) * 0.27 + mapGrain(125000.0) * 0.16;
+landColor *= 1.0 + arid * duneGrain;
 
 float duneBlend = beachRegion * (1.0 - smoothstep(38.0, 189.0, shoreMeters));
 float sandWidth = 34.0 + 34.0 * mapGrain(54000.0);
