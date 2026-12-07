@@ -13,6 +13,7 @@ import {
 } from 'three';
 import type { Texture } from 'three';
 import type { HistoricalPort } from '../data/ports';
+import { createAmsterdamScene } from './amsterdam-scene';
 import { loadCoastAtlas } from './coast-detail';
 import { facesCamera, geographicPosition } from './coordinates';
 import { bindMapInput } from './map-input';
@@ -23,6 +24,9 @@ import type { GeoBounds, MapView } from './map-view';
 import { createNearTerrain } from './near-terrain';
 import { createPortLayer } from './port-layer';
 import { createShipPreview, previewLocation } from './ship-preview';
+import { createAtmosphere, paintSpace } from './space';
+import { applySurfaceLook } from './surface-look';
+import type { SurfaceClock } from './surface-look';
 
 const assets = `${import.meta.env.BASE_URL}geography/`;
 const overview: MapView = { latitude: 31, longitude: -23, spanKm: overviewSpanKm };
@@ -75,6 +79,10 @@ export async function mountGlobe(options: GlobeOptions) {
   landMask.value.wrapS = RepeatWrapping;
 
   const scene = new Scene();
+  const skyCanvas = viewport.querySelector<HTMLCanvasElement>('#world-sky');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clock: SurfaceClock = { seconds: { value: 0 }, span: { value: overviewSpanKm } };
+  const atmosphere = createAtmosphere();
   const camera = new PerspectiveCamera(38, 1, 0.015, 20);
   const earth = new Mesh(
     new SphereGeometry(1, 192, 96),
@@ -86,17 +94,23 @@ export async function mountGlobe(options: GlobeOptions) {
       specular: '#0a1215',
     }),
   );
-  const terrain = createNearTerrain(albedo.value, elevation.value, landMask.value);
+  applySurfaceLook(earth.material, landMask.value, clock);
+  const terrain = createNearTerrain(albedo.value, elevation.value, landMask.value, clock);
   const sunlight = new DirectionalLight('#fff1d2', 1.22);
   sunlight.position.set(1.7, 2.8, 1.5);
   const markers = createPortLayer(ports, labels, onSelect);
   const ship = createShipPreview();
-  scene.add(earth, terrain.mesh, markers.group, ship, new AmbientLight('#eff9ff', 1.12), sunlight);
+  const town = createAmsterdamScene();
+  scene.add(earth, terrain.mesh, atmosphere, markers.group, ship.mesh, town,
+    new AmbientLight('#e7efff', 1.06), sunlight);
 
   let selectedId = options.selectedId;
   let view = overview;
   let active = true;
   let frame: number | undefined;
+  let animationTimer: number | undefined;
+  let previousTime: number | undefined;
+  let viewDirty = true;
   let renderedWidth = 0;
   let renderedHeight = 0;
   let renderedPixelRatio = 0;
@@ -114,7 +128,7 @@ export async function mountGlobe(options: GlobeOptions) {
         invalidate();
       }).catch(() => { /* The base color still covers the same area. */ });
     }
-    if (coastState === 'idle' && view.spanKm < 1400) {
+    if (coastState === 'idle' && view.spanKm < 2800) {
       coastState = 'loading';
       void loadCoastAtlas(`${assets}world-coast.pnc`).then((atlas) => {
         terrain.setCoast(atlas);
@@ -128,7 +142,7 @@ export async function mountGlobe(options: GlobeOptions) {
     }
   }
 
-  function render(): void {
+  function updateView(): void {
     const width = viewport.clientWidth;
     const height = viewport.clientHeight;
     if (!active || !width || !height) return;
@@ -139,6 +153,7 @@ export async function mountGlobe(options: GlobeOptions) {
       renderedPixelRatio = pixelRatio;
       renderer.setPixelRatio(pixelRatio);
       renderer.setSize(width, height, false);
+      if (skyCanvas) paintSpace(skyCanvas, width, height, pixelRatio);
     }
 
     const { altitude, tilt, aspect, fov } = cameraFrame(view.spanKm, width, height);
@@ -164,24 +179,54 @@ export async function mountGlobe(options: GlobeOptions) {
       }
     }
 
-    const localShip = ship.position.clone().project(camera);
-    ship.visible = view.spanKm <= 55 && facesCamera(ship.position, camera.position)
-      && Math.abs(localShip.x) <= 1 && Math.abs(localShip.y) <= 1
-      && localShip.z >= -1 && localShip.z <= 1;
+    function inFrame(position: typeof town.position, margin = 1): boolean {
+      const projected = position.clone().project(camera);
+      return facesCamera(position, camera.position) && Math.abs(projected.x) <= margin
+        && Math.abs(projected.y) <= margin && projected.z >= -1 && projected.z <= 1;
+    }
+
+    ship.mesh.visible = view.spanKm <= 55 && inFrame(ship.mesh.position);
+    town.visible = view.spanKm <= 7 && inFrame(town.position, 2.8);
+    atmosphere.visible = view.spanKm >= 3700;
+    atmosphere.material.uniforms.strength!.value = Math.min(1, (view.spanKm - 3700) / 2800);
+    clock.span.value = view.spanKm;
     markers.update(camera, width, height, selectedId, view.spanKm);
-    renderer.render(scene, camera);
     const coastMessage = coastState === 'loading' ? 'Küstendetails werden geladen.'
       : coastState === 'failed' ? 'Die detaillierte Küstenlinie konnte nicht geladen werden.'
         : undefined;
-    onView(view.spanKm, ship.visible, terrain.mesh.visible ? coastMessage : undefined);
+    onView(view.spanKm, ship.mesh.visible, terrain.mesh.visible ? coastMessage : undefined);
+  }
+
+  function shouldAnimate(): boolean {
+    return view.spanKm < 140 && !reducedMotion.matches && !document.hidden;
+  }
+
+  function draw(timestamp: number): void {
+    frame = undefined;
+    if (!active || document.hidden) return;
+    if (viewDirty) {
+      viewDirty = false;
+      updateView();
+    }
+    const animate = shouldAnimate();
+    if (animate && previousTime !== undefined) {
+      clock.seconds.value += Math.min(0.06, (timestamp - previousTime) / 1000);
+    }
+    previousTime = animate ? timestamp : undefined;
+    if (ship.mesh.visible) ship.animate(clock.seconds.value);
+    renderer.render(scene, camera);
+    if (animate) animationTimer = window.setTimeout(queueFrame, Math.max(0, 29 - (performance.now() - timestamp)));
+  }
+
+  function queueFrame(): void {
+    if (animationTimer !== undefined) window.clearTimeout(animationTimer);
+    animationTimer = undefined;
+    if (frame === undefined && active && !document.hidden) frame = window.requestAnimationFrame(draw);
   }
 
   function invalidate(): void {
-    if (frame !== undefined || !active) return;
-    frame = window.requestAnimationFrame(() => {
-      frame = undefined;
-      render();
-    });
+    viewDirty = true;
+    queueFrame();
   }
 
   function reset(): void {
@@ -232,6 +277,14 @@ export async function mountGlobe(options: GlobeOptions) {
     invalidate();
   });
 
+  document.addEventListener('visibilitychange', () => {
+    previousTime = undefined;
+    queueFrame();
+  });
+  reducedMotion.addEventListener('change', () => {
+    previousTime = undefined;
+    queueFrame();
+  });
   new ResizeObserver(invalidate).observe(viewport);
   window.addEventListener('resize', invalidate);
   onAvailability();

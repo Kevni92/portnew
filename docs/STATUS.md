@@ -4,6 +4,8 @@
 
 Die Weltkarte füllt den Viewport, mit Hafeninspektor und Kartensteuerung als Overlays. Die Drag-Bewegung skaliert mit dem Ausschnitt. Hafenbeschriftungen und größere Marker-Trefferflächen dienen der Auswahl. Die Nahansicht kombiniert ein dichteres, geneigtes Gelände-Mesh mit Vektorküsten und reicht bis zu einem Ausschnitt von 350 m. „Schiffsansicht“ zeigt eine maßstäbliche 25-m-Pinasse vor IJmuiden als Modellvorschau.
 
+Die Ansicht verwendet einen dunklen Ozean unabhängig von den Tiefenfarben der Basiskarte. Im Nahbereich kommen animierte Wellen hinzu. Vor IJmuiden laufen sie auf einen stilisierten Sand- und Dünenstreifen zu. Amsterdam erhält bei großem Zoom eine modellierte Hafenszene mit Giebelhäusern und einem Kanal. Die Pinasse hat Rigg, gebogene Segel und eine dezente Rollbewegung.
+
 Die Kartendaten liegen lokal im Build. Der reproduzierbare Import und die Quellen stehen in [SOURCES.md](SOURCES.md) und [ATTRIBUTIONS.md](../ATTRIBUTIONS.md). Die geografische Basis verwendet heutige physische Küstenlinien als historische Näherung. Die Häfen enthalten für die spätere Simulation gekennzeichnete Modellwerte.
 
 Die Weltkarte ist auf [GitHub Pages](https://kevni92.github.io/portnew/) veröffentlicht. Der [erste erfolgreiche Deploy](https://github.com/Kevni92/portnew/actions/runs/47855821028) stammt aus dem [P01-Merge](https://github.com/Kevni92/portnew/pull/11).
