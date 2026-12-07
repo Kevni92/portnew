@@ -2,6 +2,9 @@
 
 Der Nutzer beauftragt die vollständige eigenständige Entwicklung des Browserprototyps. Keine Rückfragen für reversible technische oder gestalterische Entscheidungen. Referenzen: docs/GAME_DESIGN.md, docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/AUTOPILOT.md und docs/SOURCES.md. Diese Dokumente sind zusammen mit Issues und dem tatsächlichen main-Stand das dauerhafte Gedächtnis. Lies sie vor jeder neuen Aufgabe; aktualisiere sie bei Änderungen. Deutsch für UI und Projektdokumentation, englische Code-Bezeichner.
 
+## Verbindlicher Gameplay-Designvertrag
+Vor einer Gameplay-Implementierung oder -Änderung zusätzlich [docs/gameplay/README.md](docs/gameplay/README.md), die dort verlinkten SIMULATION_RULES, MECHANIC_DEPENDENCIES, BALANCING, DESIGN_PROCESS, DESIGN_DECISIONS, SIMULATION_SCENARIOS sowie die phasenspezifischen Detaildateien lesen. Die Detail-Spezifikationen gelten für ihre Phase; neuere ausdrückliche Nutzerentscheidungen haben Vorrang. Offene systemübergreifende Regeln nicht still erfinden: Designlücke kennzeichnen, betroffene Mechanik abgrenzen und übrige unabhängige Arbeit fortsetzen. Designänderungen müssen Abhängigkeiten, Balance und relevante Szenarien gemeinsam aktualisieren. Ein reiner Design-PR kann getrennt von einem Implementierungs-PR laufen; keine konkurrierenden Änderungen an denselben Dateien. Der Entwicklungsagent verantwortet Code, Tests, technische Architektur und tatsächliche Fortschrittsmeldungen; der Designagent Gameplay-Regeln. CI-Pflicht und ein aktiver Implementierungs-PR bleiben unverändert.
+
 ## Arbeitsablauf
 1. main und offene PRs/Issues prüfen, offene CI-Fehler zuerst beheben. Das nächste noch nicht abgeschlossene Paket gemäß ROADMAP wählen. Einen aktiven Implementierungs-PR gleichzeitig.
 2. Feature-Branch vom aktuellen main, kleine kohärente Commits; vorhandene Arbeit erhalten. Keine ungefragte Abhängigkeit von kostenpflichtigen Diensten. Keine Secrets in Code, Logs oder Prompts.

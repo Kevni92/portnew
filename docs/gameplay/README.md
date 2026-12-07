@@ -2,6 +2,17 @@
 
 Diese Dokumente ergänzen die Spielvision in [GAME_DESIGN.md](../GAME_DESIGN.md) um konkrete, implementierbare Spielregeln. Der Programmieragent soll die zur Phase gehörende Detail-Spezifikation vor Änderungen lesen. Die technische Umsetzung bleibt ihm überlassen; Mechanik, Interaktionen und Abnahmekriterien werden hier festgelegt.
 
+## Gemeinsame verbindliche Designgrundlagen
+Vor jeder Mechanikänderung lesen und im selben PR bei Bedarf aktualisieren:
+- [SIMULATION_RULES.md](SIMULATION_RULES.md): Invarianten R-01–R-10.
+- [MECHANIC_DEPENDENCIES.md](MECHANIC_DEPENDENCIES.md): gerichtete Abhängigkeiten, Übergabeverträge C01–C12, Rückkopplungen.
+- [BALANCING.md](BALANCING.md): zentrale Parameter, Einheiten und Startwerte.
+- [DESIGN_PROCESS.md](DESIGN_PROCESS.md): Reifegrade, verpflichtender Designreview, PR-Checkliste.
+- [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md): geltende, temporäre und offene Entscheidungen.
+- [SIMULATION_SCENARIOS.md](SIMULATION_SCENARIOS.md): gemeinsame Rechen- und Abnahmeszenarien S01–S09.
+
+**P02** ist spezifiziert, nicht als implementiert oder vollständig phasenübergreifend integriert ausgewiesen. P03–P07 haben offene Anschlussverträge; die jeweilige Spezifikation muss sie vor der Implementierung schließen. Designfreigabe ist keine Code-Abnahme.
+
 ## Status und Verantwortlichkeiten
 - **Spezifiziert (v0.1)**: konsistenter Vorschlag für die Umsetzung; Startwerte sind bewusst vorläufiges Balancing, keine historischen Messwerte. Darf im Prototyp umgesetzt werden; Änderungen an den Regeln und Parametern in einem Design-PR begründen und dokumentieren. Eine Nutzerabnahme ist damit nicht vorweggenommen.
 - **Entwurf ausstehend**: Vision bleibt bestehen, Detailregeln noch nicht festgelegt. Agent soll keine weitreichende Ersatzmechanik erfinden oder zukünftige Abnahme behaupten.
