@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b191d" />
+    <meta name="description" content="Portnew ist eine historische Handelssimulation mit Startjahr 1650." />
+    <title>Portnew – Historische Handelssimulation</title>
+  </head>
+  <body>
+    <main class="workspace">
+      <header class="intro">
+        <h1>Portnew</h1>
+        <p>Historische Handelssimulation</p>
+        <p class="start-year">Startjahr <time datetime="1650-01-01">1650</time></p>
+      </header>
+
+      <section class="world" aria-labelledby="world-title">
+        <div class="world-viewport">
+          <canvas id="world-canvas" aria-hidden="true"></canvas>
+          <p id="world-error" class="world-error" role="status" hidden></p>
+          <noscript><p class="world-error">Die 3D-Ansicht benötigt JavaScript.</p></noscript>
+        </div>
+        <header class="world-caption">
+          <h2 id="world-title">Globus-Vorschau</h2>
+          <p>Geografie und historische Häfen folgen im nächsten Meilenstein.</p>
+        </header>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

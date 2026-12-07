@@ -1,5 +1,7 @@
 # Aktueller Stand
 
-Initialisierung am 07.12.2026. Repository war leer; README auf main. Projektgrundlagen und Issues P00–P07 erstellt. Keine Implementierung als fertig gemeldet.
+P00 ([Issue #1](https://github.com/Kevni92/portnew/issues/1)) liefert das Vite-/TypeScript-Grundgerüst, eine Browser-Shell mit Three.js-Globusvorschau und CI für Typprüfung, Tests und Produktionsbuild. Ein Integrationstest prüft, dass der Produktionsbuild seine Skripte und Stile auch unter einem GitHub-Pages-Unterpfad findet.
 
-Nächster Schritt: Foundation-PR prüfen/integrieren, dann P00 (Issue #1) mit lauffähigem Vite/TypeScript/Three.js-Grundgerüst, Tests, CI und Pages. Pages-Einstellungen ggf. manuell erforderlich. Keine API-Schlüssel voraussetzen. Bei neuen Läufen tatsächlichen PR-/CI-/main-Stand prüfen, da dieses Dokument älter sein kann. Fortschritt und Blocker hier laufend dokumentieren.
+Der Pages-Workflow deployt von `main` nach erfolgreicher Prüfung. Die einmalige Aktivierung der Quelle **GitHub Actions** und der Nachweis des Erstdeployments stehen noch aus. Die Schritte stehen in der README.
+
+Nächstes Implementierungspaket: P01 ([Issue #2](https://github.com/Kevni92/portnew/issues/2)), geografische Weltkugel mit Relief und historischer Hafenwelt.
