@@ -1,0 +1,5 @@
+<script type="module">
+window.runMask = (bounds, spanKm) => new Promise(resolve => {
+const w = new Worker(new URL('/src/render/terrain-mask-worker.ts',import.meta.url),{type:'module'});const start=performance.now();w.onmessage=e=>{e.data.bitmap?.close();w.terminate();resolve({ms:performance.now()-start,error:e.data.error})};w.onerror=e=>resolve({error:e.message});w.postMessage({id:1,bounds,spanKm,assets:location.origin+'/geography/'});
+});
+</script>

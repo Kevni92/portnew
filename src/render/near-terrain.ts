@@ -17,8 +17,8 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
   let latestId = 0;
   let available = false;
   let displayedBounds: GeoBounds | undefined;
-  const requestedBounds = new Map<number, GeoBounds>();
-  const jobs = new LatestJob<MaskRequest>((job) => worker.postMessage(job));
+  let activeBounds: GeoBounds | undefined;
+  const jobs = new LatestJob<MaskRequest>((job) => { activeBounds = job.bounds; worker.postMessage(job); });
   const material = new MeshPhongMaterial({
     map: albedo,
     displacementMap: elevation,
@@ -70,26 +70,24 @@ export function createNearTerrain(albedo: Texture, elevation: Texture, landMask:
   worker.onmessage = (event: MessageEvent<MaskResponse>) => {
     const result = event.data;
     if ('bitmap' in result) {
-      if (result.id === latestId) {
+      {
         lastBitmap?.close();
         lastBitmap = result.bitmap;
         coastTexture.image = result.bitmap;
         coastTexture.needsUpdate = true;
         coastReady.value = 1;
         distanceReady.value = Number(result.distanceReady);
-        displayedBounds = requestedBounds.get(result.id)!;
+        displayedBounds = activeBounds!;
         updateGeometry(displayedBounds);
         available = true;
+        performance.mark('portnew:terrain-ready');
         onReady(true);
-      } else result.bitmap.close();
+      }
     } else if (result.id === latestId) onReady(false);
-    requestedBounds.delete(result.id);
     jobs.complete();
   };
   worker.onerror = () => { onReady(false); worker.terminate(); };
   return { mesh, update: (bounds: GeoBounds, spanKm: number) => {
-    requestedBounds.clear();
-    requestedBounds.set(latestId + 1, bounds);
     update(bounds, spanKm);
   }, ready: (latitude: number, longitude: number) => {
     if (!available || !displayedBounds) return false;

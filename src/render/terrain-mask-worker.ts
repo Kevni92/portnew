@@ -32,6 +32,12 @@ async function render(request: MaskRequest): Promise<void> {
     if (!context) throw new Error('Küstenmaske nicht verfügbar');
     const { bounds, spanKm, assets } = request;
     const files = detailFiles(bounds, spanKm);
+    // Warm the next detail levels while the current coarse view remains usable.
+    if (spanKm <= 1500) {
+      const upcoming = detailFiles(bounds, 140);
+      for (const id of upcoming.high) void atlas(assets, `shore-${id}`).catch(() => {});
+      for (const id of upcoming.full) void atlas(assets, `shore-full-${id}`).catch(() => {});
+    }
     if (spanKm <= 2100) rivers ??= loadRivers(`${assets}rivers.pnr`);
     const [base, riverLines] = await Promise.all([
       layers.base ? Promise.resolve(layers.base) : atlas(assets, 'world-coast'),
