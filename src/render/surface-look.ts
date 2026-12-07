@@ -18,6 +18,7 @@ export interface CoastLayer {
   texture: Texture;
   ready: { value: number };
   distanceReady: { value: number };
+  texelMeters: { value: number };
 }
 
 const materialFunctions = /* glsl */ `
@@ -104,6 +105,7 @@ export function applySurfaceLook(material: MeshPhongMaterial, landMask: Texture,
       shader.uniforms.nearCoast = { value: coast.texture };
       shader.uniforms.coastReady = coast.ready;
       shader.uniforms.shoreDistanceReady = coast.distanceReady;
+      shader.uniforms.shoreTexelMeters = coast.texelMeters;
     }
 
     shader.vertexShader = shader.vertexShader
@@ -126,7 +128,7 @@ uniform float iberiaReady;
 uniform float waveReady;
 uniform float coverReady;
 varying vec3 vMapPoint;
-${coast ? 'uniform sampler2D nearCoast; uniform float coastReady; uniform float shoreDistanceReady; varying vec2 vCoast;' : ''}
+${coast ? 'uniform sampler2D nearCoast; uniform float coastReady; uniform float shoreDistanceReady; uniform float shoreTexelMeters; varying vec2 vCoast;' : ''}
 ${materialFunctions}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
 float bakedLand = texture2D(overviewLand, vMapUv).r;
@@ -153,6 +155,10 @@ vec3 coastSample = texture2D(nearCoast, vCoast).rgb;
 inlandWater = clamp(coastSample.b - coastSample.r, 0.0, 1.0) * coastReady;
 float signedDistance = (coastSample.g * 255.0 - 128.0) / 127.0;
 shoreMeters = signedDistance * abs(signedDistance) * 250.0;
+// Geographic, band-limited detail: coast, beach and surf share the same edge.
+float shoreVariation = 0.0;
+if (abs(shoreMeters) < 240.0) shoreVariation = mapGrain(28000.0) * 8.0 + mapGrain(95000.0) * 3.0;
+shoreMeters += shoreVariation * (1.0 - inlandWater) * (1.0 - smoothstep(160.0, 240.0, abs(shoreMeters)));
 float edge = max(0.95, fwidth(shoreMeters) * 0.74);
 float coastCoverage = mix(smoothstep(0.28, 0.72, coastSample.r),
   smoothstep(-edge, edge, shoreMeters), shoreDistanceReady);
@@ -163,7 +169,8 @@ float lon = fract(vMapUv.x) * 360.0 - 180.0;
 float lat = vMapUv.y * 180.0 - 90.0;
 float holland = smoothstep(51.5, 52.15, lat) * (1.0 - smoothstep(52.8, 53.1, lat))
   * smoothstep(3.9, 4.35, lon) * (1.0 - smoothstep(5.18, 5.38, lon));
-beachRegion = shoreDistanceReady * coastReady;
+beachRegion = shoreDistanceReady * coastReady * (1.0 - smoothstep(30.0, 120.0, shoreTexelMeters))
+  * (1.0 - smoothstep(12.0, 75.0, mapSpan));
 landColor = mix(vec3(0.082, 0.112, 0.048), landColor, smoothstep(0.15, 0.93, bakedLand));
 landColor *= 1.0 + mapGrain(4600.0) * 0.21 + mapGrain(72000.0) * 0.27 + mapGrain(530000.0) * 0.17;
 
@@ -198,8 +205,15 @@ float arid = smoothstep(0.025, 0.105, landColor.r - landColor.g) * (1.0 - smooth
 float duneGrain = mapGrain(21000.0) * 0.27 + mapGrain(125000.0) * 0.16;
 landColor *= 1.0 + arid * duneGrain;
 
-float duneBlend = beachRegion * (1.0 - smoothstep(38.0, 189.0, shoreMeters));
-float sandWidth = 34.0 + 34.0 * mapGrain(54000.0);
+float beachForm = 0.5;
+if (beachRegion > 0.0 && abs(shoreMeters) < 250.0) {
+vec3 coastDomain = vMapPoint * 11000.0;
+vec3 coastWarp = vec3(mapNoise(coastDomain + vec3(7.1, 2.3, 5.4)),
+  mapNoise(coastDomain + vec3(3.7, 9.2, 1.8)), mapNoise(coastDomain + vec3(8.6, 4.1, 6.5))) - 0.5;
+beachForm = mapNoise(coastDomain * 2.3 + coastWarp * 2.6);
+}
+float duneBlend = beachRegion * (1.0 - smoothstep(38.0, 125.0 + beachForm * 90.0, shoreMeters));
+float sandWidth = mix(20.0, 76.0, beachForm) + 10.0 * mapGrain(54000.0);
 float sandBand = beachRegion * (1.0 - smoothstep(sandWidth - 8.0, sandWidth + 12.0, shoreMeters));
 float sandyNoise = mapGrain(160000.0) * 1.4 + mapGrain(900000.0) * 0.6;
 vec3 dune = mix(vec3(0.12, 0.138, 0.060), vec3(0.297, 0.245, 0.137), 0.48 + sandyNoise * 0.44);

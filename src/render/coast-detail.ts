@@ -1,3 +1,4 @@
+import { softenCoast } from './soften-coast';
 import { clipRing } from './clip-ring';
 import type { GeoBounds } from './map-view';
 
@@ -132,6 +133,10 @@ export function paintCoast(layers: CoastLayers, context: CanvasRenderingContext2
             }
             points = clipRing(points, width, height);
             if (points.length === 0) continue;
+            if (spanKm <= 650 && path === land) {
+              const cosLat = Math.max(0.035, Math.cos((south + north) * Math.PI / 360));
+              points = softenCoast(points, Math.sqrt(pixelsPerLon / (111195 * cosLat) * pixelsPerLat / 111195));
+            }
             path.moveTo(points[0]![0], points[0]![1]);
             for (let point = 1; point < points.length; point += 1) {
               const current = points[point]!;

@@ -60,3 +60,11 @@ Die Nahansicht zeigt die für die Nordseeküste bei IJmuiden typischen [Sandstr�
 Nach dem Detailimport erzeugt `python -B tools/build_geography_layers.py --cache /pfad/zum/geodaten-cache` die neuen Ebenen. Das Skript verwendet außerdem NOAA ETOPO und die vorhandene `world-albedo-detail.webp`. Die Küstenpakete teilen die hochauflösende GSHHG-Stufe in sechs Längengradbänder ab 60° Süd und ergänzen die feinste Stufe in Teilen Westeuropas und am unteren Hudson. Die Küsten sind eine geografische Annäherung an 1650. Die NASA-Farben im Welt- und Iberienraster und die daraus abgeleitete Waldwahrscheinlichkeit sind moderne Bilddaten. Felder, Waldgruppen und die Wellenoberfläche sind stilisiert.
 
 Die Flusslinien bilden den geografischen Verlauf ab. Linienbreite und Wassertiefe sind spielerische Modellwerte. Die geplanten Binnenrouten und ihre Tiefgangsgrenzen stehen in [inland-waterways.ts](../src/data/inland-waterways.ts). [Geschichte der Rheinschifffahrt](https://www.ccr-zkr.org/11010100-en.html)
+
+## Stilisierte Uferkontur und Strandmaterial
+
+Die Landkonturen werden im sichtbaren Ausschnitt zunächst mit einem nach Bogenlänge gewichteten Gaußfilter geglättet (Radius 400 m, maximale Verschiebung 80 m), dann mit drei begrenzten Chaikin-Durchläufen abgerundet. Kachel- und Clippinggrenzen bleiben fix. Dies ist eine visuelle Annäherung; kleine geografische Formen können dadurch vereinfacht werden. Die Flussmittellinien werden nicht geglättet.
+
+Strandbreite und Dünenkante variieren mit ortsfestem mehrskalig verzerrtem Rauschen. Grundlage des Verfahrens Domain Warping: [Schneider, Boldte, Westermann: Real-Time Editing, Synthesis, and Rendering of Infinite Landscapes on GPUs, Abschnitt 2.2](https://www.cs.cit.tum.de/fileadmin/w00cfj/cg/Research/Publications/2006/Real-Time_Editing/vmv06.pdf). Eigenständige Implementierung, keine übernommenen Texturen oder Shadercodes. Die kleine Küstenvariation ist in Metern begrenzt und nach Bildauflösung gefiltert.
+
+Sand und Brandung werden über Zoom und tatsächliche Maskenauflösung kontinuierlich ausgeblendet. Das Uferabstandsfeld bleibt bis zu einer gröberen Auflösung verfügbar, sodass sein Abschalten erst außerhalb des sichtbaren Strandbereichs erfolgt, auch im Hochformat.
