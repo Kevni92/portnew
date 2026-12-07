@@ -5,13 +5,13 @@ Diese Dokumente ergänzen die Spielvision in [GAME_DESIGN.md](../GAME_DESIGN.md)
 ## Gemeinsame verbindliche Designgrundlagen
 Vor jeder Mechanikänderung lesen und im selben PR bei Bedarf aktualisieren:
 - [SIMULATION_RULES.md](SIMULATION_RULES.md): Invarianten R-01–R-11.
-- [MECHANIC_DEPENDENCIES.md](MECHANIC_DEPENDENCIES.md): gerichtete Abhängigkeiten, Übergabeverträge C01–C17, Rückkopplungen.
+- [MECHANIC_DEPENDENCIES.md](MECHANIC_DEPENDENCIES.md): gerichtete Abhängigkeiten, Übergabeverträge C01–C21, Rückkopplungen.
 - [BALANCING.md](BALANCING.md): zentrale Parameter, Einheiten und Startwerte.
 - [DESIGN_PROCESS.md](DESIGN_PROCESS.md): Reifegrade, verpflichtender Designreview, PR-Checkliste.
 - [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md): geltende, temporäre und offene Entscheidungen.
 - [SIMULATION_SCENARIOS.md](SIMULATION_SCENARIOS.md): gemeinsame Rechen- und Abnahmeszenarien S01–S09.
 
-**P02 und P03** sind spezifiziert, nicht als implementiert oder vollständig phasenübergreifend integriert ausgewiesen. P04–P07 haben offene Anschlussverträge; die jeweilige Spezifikation muss sie vor der Implementierung schließen. Designfreigabe ist keine Code-Abnahme.
+**P02–P04** sind spezifiziert, nicht als implementiert oder vollständig phasenübergreifend integriert ausgewiesen. P05–P07 haben offene Anschlussverträge; die jeweilige Spezifikation muss sie vor der Implementierung schließen. Designfreigabe ist keine Code-Abnahme.
 
 ## Status und Verantwortlichkeiten
 - **Spezifiziert (v0.1)**: konsistenter Vorschlag für die Umsetzung; Startwerte sind bewusst vorläufiges Balancing, keine historischen Messwerte. Darf im Prototyp umgesetzt werden; Änderungen an den Regeln und Parametern in einem Design-PR begründen und dokumentieren. Eine Nutzerabnahme ist damit nicht vorweggenommen.
@@ -26,7 +26,9 @@ Vor jeder Mechanikänderung lesen und im selben PR bei Bedarf aktualisieren:
 | P03 | [Seefahrt, Wind, Navigation und Bedienung](P03_NAVIGATION.md) | Spezifiziert v0.1 |
 | P03 | [Schiffe, Flotten, Versorgung, Betrieb und Werften](P03_FLEETS.md) | Spezifiziert v0.1 |
 | P03 | [Sichtweite, begrenztes Wissen und dynamisches Wetter](P03_VISIBILITY_WEATHER.md) | Spezifiziert v0.1; ausdrückliche Nutzeranforderung |
-| P04 | Produktion, Bau, Bevölkerung, Arbeitskräfte, regionale Entwicklung | Entwurf ausstehend |
+| P04 | [Waren, Rohstoffe und Standortregeln](P04_GOODS.md) | Spezifiziert v0.1 |
+| P04 | [Produktion, Bau, Lager und Dienste](P04_PRODUCTION.md) | Spezifiziert v0.1 |
+| P04 | [Bevölkerung, Arbeit, Kaufkraft, Stadtentwicklung](P04_POPULATION.md) | Spezifiziert v0.1 |
 | P05 | Händler-NPCs, Konkurrenz, Wirtschaftsstabilität, Hinterland | Entwurf ausstehend |
 | P06 | Automatisierte Routen, Lager, Unternehmen, Progression, Statistik | Entwurf ausstehend |
 | P07 | Persistenz, Onboarding, UX, Performance und Abnahme | Entwurf ausstehend |

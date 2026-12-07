@@ -13,7 +13,7 @@ Stand v0.1 · laufend ergänzen, nicht überschreiben ohne nachvollziehbaren Än
 | D008 | geltend | Menschen als Personen-/Arbeitsstatus statt gewöhnlicher Warenstapel; historische Gewalt kontextualisieren, freie Arbeit tragfähig halten. | POP, PROD, GEO; P04 offen |
 | D009 | geltend | Design und Implementierung getrennt. Zentrale Invarianten, Schnittstellenmatrix, Parameterkatalog, Szenarien und Änderungsreview sind Referenz. | DESIGN_PROCESS, AGENTS, Gameplay-Index |
 | D010 | P03 spezifiziert | P03 ersetzt P02-Testreisen durch validierte, zeitgewichtete Wasserwege mit Windpolar, Hafenreeden und Binnenkorridoren; tatsächliche Graphprüfung ausstehend. | GEO/NAV/SHIP/FIN/ROUTE; S10/S11 |
-| D011 | offen | P04 geschlossene Produktionsketten, Arbeit/Löhne, dynamische Bevölkerung und Konsum, Übergang vom exogenen P02-Modell. | PROD/POP/MKT/FIN/WARE; S05/S07 |
+| D011 | P04 spezifiziert | Reale Produktionsketten, Arbeit/Löhne, dynamische Bevölkerung und Konsum; P02-Gratishinterland und P03-Gratisdienste werden ersetzt; explizite begrenzte externe Dienste bleiben. | PROD/POP/MKT/FIN/WARE; S05/S07 |
 | D012 | offen | P05 NPC-Eintritt/Finanzierung, verzögerte Konkurrenz, Transitreservierung und langfristige Stabilitätskorridore. | NPC/MKT/SHIP/FIN; S06/S07 |
 | D013 | offen | P06 Routenregel-Ausführung, Lager, Statistik/Vermögen/Progression; P07 Speichermigration und Endabnahme. | ROUTE/WARE/STAT/SAVE; S08/S09 |
 | D014 | P03-Startwert | Wind aus Klimazonen mit deterministischer Variation; effektive Polare statt manueller Segelsteuerung. | NAV/CLK/SHIP; B-06, C13, S10/S11 |
@@ -26,5 +26,11 @@ Stand v0.1 · laufend ergänzen, nicht überschreiben ohne nachvollziehbaren Än
 | D020 | geltend (Nutzeranforderung) | Kein globales Live-Wetter oder Fremdschiffswissen. Mast-/Ausguckhöhe, Erdkrümmung, meteorologische Sicht, Informationsstufen und veraltete Beobachtungen. | OBS/WX/NAV/NPC/ROUTE/UI/SAVE; R-11, C16, S16/S17 |
 | D021 | P03-Startwert | Dynamische wandernde, saisonal/regionabhängige Sturmgebiete und Nebel; reale lokale Auswirkungen auf Tempo, Verschleiß, Kosten/ETA. Wetterdaten vollständig getrennt vom Wissen. | WX/SHIP/FIN; B-09, C17, S18/S19 |
 | D022 | P03-Startwert | Globale Klimamittel und eigene Unternehmensmeldungen als Komfort; taktische Autopiloten nur mit lokalem Wissen ihres Verbands. Lokale Wetterumfahrung mit Schwelle/Cooldown, kein Hellsehen. P02-Marktinfos unverändert. | NAV/NPC/ROUTE/OBS; R-11, S17/S18 |
+
+| D023 | P04-Startwert | Stabiler 47-Waren-Katalog; spices→pepper ohne Mengen-/Kostenänderung, Standorttags statt Freitext. | GEO/MKT/PROD; B-10/B-11, S24 |
+| D024 | P04-Startwert | Bau/WIP/Lager mit realen Inputs, Arbeitszeit, Kostenbasis und lokaler Absatzbeschränkung. | PROD/WARE/FIN; B-12/B-13, S20/S21 |
+| D025 | P04-Übergang | Kommunale Startbetriebe statt P02-Gratishinterland; keine laufende spontane Gründung oder Gratisware; echte Proviant-/Werftproduktion statt P03-Gratiszufuhr. | MKT/PROD/SHIP; C18/C20, S23 |
+| D026 | P04-Startwert | Haushaltswallets, Arbeitsmarkt, verzögerte Nachfrage/Zufriedenheit, monatliches Wachstum und begrenzte Zuwanderung; expliziter begrenzter externer Dienstsektor. | POP/FIN/MKT; B-14, S22/S24 |
+| D027 | P04-Scope | Historische Personenstatus und koloniale Gewalt getrennt vom Warenmarkt, keine interaktive Menschenhandels-/Zwangsarbeitsoptimierung; freie bezahlte Arbeit für alle Produktionsketten. Kapstation als datiertes Entwicklungsereignis mit bestehender lokaler Gesellschaft. | POP/GEO/PROD; R-06, S24 |
 
 P02-Startwerte sind dokumentierte Designannahmen des ersten Prototyps, nicht ausdrücklich einzeln vom Nutzer abgenommene Zahlen. Änderungen mit Einfluss auf mehrere Systeme erhalten eine neue D-ID; alte Entscheidung als ersetzt markieren und neue ID verlinken. Jede neue Entscheidung nennt Grund, Alternativen bei wesentlicher Tragweite, betroffene R-/C-/S-IDs und Folgeaufgaben.
