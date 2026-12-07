@@ -4,28 +4,57 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b191d" />
-    <meta name="description" content="Portnew ist eine historische Handelssimulation mit Startjahr 1650." />
-    <title>Portnew – Historische Handelssimulation</title>
+    <meta name="description" content="Erkunde die Häfen und Handelsräume von Portnew im Jahr 1650." />
+    <title>Portnew – Weltkarte 1650</title>
   </head>
   <body>
-    <main class="workspace">
-      <header class="intro">
+    <header class="masthead">
+      <div>
         <h1>Portnew</h1>
         <p>Historische Handelssimulation</p>
-        <p class="start-year">Startjahr <time datetime="1650-01-01">1650</time></p>
-      </header>
+      </div>
+      <time datetime="1650-01-01">1. Januar 1650</time>
+    </header>
 
+    <main class="workspace">
       <section class="world" aria-labelledby="world-title">
-        <div class="world-viewport">
-          <canvas id="world-canvas" aria-hidden="true"></canvas>
-          <p id="world-error" class="world-error" role="status" hidden></p>
-          <noscript><p class="world-error">Die 3D-Ansicht benötigt JavaScript.</p></noscript>
-        </div>
-        <header class="world-caption">
-          <h2 id="world-title">Globus-Vorschau</h2>
-          <p>Geografie und historische Häfen folgen im nächsten Meilenstein.</p>
+        <header class="world-header">
+          <h2 id="world-title">Weltkarte</h2>
+          <div class="map-controls" role="group" aria-label="Kartensteuerung">
+            <button type="button" id="zoom-out" aria-label="Herauszoomen" disabled>−</button>
+            <button type="button" id="zoom-in" aria-label="Hineinzoomen" disabled>+</button>
+            <button type="button" id="reset-view" disabled>Übersicht</button>
+          </div>
         </header>
+        <div class="world-viewport" tabindex="0" role="region" aria-label="Interaktive Weltkugel" aria-describedby="map-guide">
+          <canvas id="world-canvas" aria-hidden="true" hidden></canvas>
+          <div id="world-labels" aria-hidden="true"></div>
+          <p id="world-error" class="world-error" role="status" hidden></p>
+          <noscript><p class="world-error">Die Weltkarte benötigt JavaScript.</p></noscript>
+        </div>
+        <footer class="world-caption">
+          <p id="map-guide">Mit Maus, Touch oder Pfeiltasten drehen. Mit Mausrad, zwei Fingern oder +/− zoomen.</p>
+          <p>Physische Küsten als Näherung für 1650 · Natural Earth und NOAA ETOPO</p>
+        </footer>
       </section>
+
+      <aside class="harbor" aria-labelledby="harbor-title">
+        <h2 id="harbor-title">Hafen</h2>
+        <label for="port-picker">Hafen auswählen</label>
+        <select id="port-picker" disabled></select>
+        <section class="port-detail" aria-labelledby="port-title" hidden>
+          <p id="port-region" class="port-region"></p>
+          <h3 id="port-title" aria-live="polite"></h3>
+          <p id="port-water" class="port-water"></p>
+          <dl>
+            <div><dt>Handelsraum um 1650</dt><dd id="port-area"></dd></div>
+            <div><dt>Hinterland</dt><dd id="port-hinterland"></dd></div>
+            <div><dt>Klima</dt><dd id="port-climate"></dd></div>
+            <div><dt>Koordinaten</dt><dd id="port-coordinates"></dd></div>
+          </dl>
+          <a id="port-source" target="_blank" rel="noopener noreferrer">Historische Quelle</a>
+        </section>
+      </aside>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

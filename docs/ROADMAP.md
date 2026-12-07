@@ -5,7 +5,7 @@ Jeweils erstes nicht abgeschlossenes Paket mit erfüllten Abhängigkeiten bearbe
 | Paket | Issue | Liefergegenstand | Status |
 |---|---|---|---|
 | P00 | #1 | Projektfundament, Vite/TS/Three, CI, Pages | Grundgerüst und Workflow implementiert. Pages-Erstdeployment offen. |
-| P01 | #2 | Globus, Relief, historische Hafenwelt | offen |
+| P01 | #2 | Globus, Relief, historische Hafenwelt | Implementiert und im Browser geprüft. |
 | P02 | #3 | Uhr, Sim-Kern, Preise, manueller Handel | offen |
 | P03 | #4 | Navigation, Wind, Flotten | offen |
 | P04 | #5 | Produktion, Bevölkerung, Kolonialökonomie | offen |

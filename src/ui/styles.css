@@ -1,78 +1,109 @@
 :root {
   color-scheme: dark;
-  background: #0b191d;
+  background: #0c1719;
   color: #eee6d4;
-  font-family: system-ui, sans-serif;
-  font-synthesis: none;
-  line-height: 1.5;
+  font: 1rem/1.5 system-ui, sans-serif;
+  --surface: #142426;
+  --line: #2b4141;
+  --muted: #a7b9b3;
+  --brass: #e2c489;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+button, select { font: inherit; }
+:focus-visible { outline: 2px solid #e8c686; outline-offset: -2px; }
 
-body {
-  margin: 0;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-.workspace {
-  width: min(96rem, 100%);
-  min-height: 100svh;
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr);
+.masthead {
+  display: flex;
   align-items: center;
-  gap: clamp(1.75rem, 5vw, 6rem);
-  padding: clamp(1.25rem, 5vw, 5rem);
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 4rem);
+  border-bottom: 1px solid var(--line);
+  background: #101f21;
 }
 
-.intro h1 {
+.masthead h1,
+.port-detail h3 {
   margin: 0;
   color: #f3ead5;
   font-family: Georgia, serif;
-  font-size: clamp(3rem, 5.6vw, 6rem);
   font-weight: normal;
-  letter-spacing: -0.055em;
-  line-height: 0.95;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
-.intro p {
-  margin: 1.1rem 0 0;
-  color: #b6c8c4;
+.masthead h1 { font-size: clamp(2.2rem, 4vw, 3.4rem); }
+.masthead p { margin: 0.3rem 0 0; }
+.masthead p, .world-caption, .port-water { color: var(--muted); font-size: 0.86rem; }
+.masthead time { color: var(--brass); font-size: 0.86rem; text-align: right; }
+
+.workspace {
+  width: min(112rem, 100%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
+  align-items: start;
+  gap: clamp(0.8rem, 2vw, 1.5rem);
+  padding: clamp(0.8rem, 2.5vw, 2rem) clamp(0.8rem, 4vw, 4rem);
 }
 
-.intro .start-year {
-  margin-top: 2rem;
-  color: #d7bc84;
-  font-size: 0.83rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.world {
+.world, .harbor {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--surface);
   overflow: hidden;
-  border: 1px solid #335357;
-  background: #102327;
-  border-radius: 0.75rem;
 }
+
+.world-header {
+  min-height: 3.4rem;
+  padding: 0.55rem 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.world-header h2, .harbor h2 { margin: 0; font-size: 1rem; font-weight: 650; }
+.map-controls { display: flex; gap: 0.4rem; }
+.map-controls button, .harbor select {
+  border: 1px solid #455b56;
+  background: #1a2e2f;
+  border-radius: 0.35rem;
+  color: #eee6d4;
+}
+.map-controls button { min-width: 2.2rem; min-height: 2.2rem; padding: 0.18rem 0.55rem; cursor: pointer; }
+.map-controls button:hover:not(:disabled) { background: #284040; }
+.map-controls button:disabled { opacity: 0.45; cursor: default; }
 
 .world-viewport {
   position: relative;
-  min-height: clamp(15rem, 58svh, 42rem);
-  background: radial-gradient(ellipse at 50% 50%, #24494e, #10282d 65%, #0d2126);
+  height: clamp(20rem, 68svh, 52rem);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 49%, #173538, #0b2024 66%, #0a1619);
 }
 
-.world-viewport canvas {
+.world-viewport canvas, #world-labels { position: absolute; inset: 0; width: 100%; height: 100%; }
+.world-viewport canvas { display: block; cursor: grab; touch-action: none; }
+#world-labels { pointer-events: none; overflow: hidden; }
+
+.port-label {
   position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
+  top: 0;
+  left: 0;
+  padding: 0 0.26rem;
+  border-radius: 0.18rem;
+  color: #f8eed5;
+  background: #112628ed;
+  font-size: 0.72rem;
+  line-height: 1.08rem;
+  white-space: nowrap;
 }
+.port-label.is-selected { color: #212221; background: #f0d7a4; font-weight: 700; }
 
 .world-error {
   position: absolute;
@@ -80,42 +111,35 @@ body {
   display: grid;
   place-content: center;
   margin: 0;
-  padding: 1.5rem;
-  color: #eee6d4;
+  padding: 1.25rem;
   text-align: center;
 }
 
 .world-caption {
-  padding: 1rem 1.25rem;
-  border-top: 1px solid #335357;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.7rem 0.85rem;
+  border-top: 1px solid var(--line);
 }
 
-.world-caption h2,
-.world-caption p {
-  margin: 0;
-}
+.world-caption p { margin: 0; }
+.harbor { padding: 1rem; }
+.harbor label { display: block; margin-top: 0.8rem; font-size: 0.84rem; color: var(--muted); }
+.harbor select { width: 100%; min-height: 2.6rem; padding-inline: 0.5rem; margin-top: 0.25rem; }
+.port-detail { margin-top: 1.25rem; border-top: 1px solid var(--line); padding-top: 1.15rem; }
+.port-region { margin: 0 0 0.4rem; color: var(--brass); font-size: 0.78rem; }
+.port-detail h3 { font-size: clamp(1.65rem, 2.3vw, 2.3rem); }
+.port-water { margin: 0.55rem 0 0; }
+.port-detail dl { margin: 1.15rem 0; display: grid; gap: 0.65rem; }
+.port-detail dt { font-size: 0.76rem; color: var(--muted); }
+.port-detail dd { margin: 0; font-size: 0.9rem; }
+.port-detail a { color: var(--brass); font-size: 0.84rem; }
 
-.world-caption h2 {
-  font-size: 1rem;
-}
-
-.world-caption p {
-  margin-top: 0.2rem;
-  color: #b6c8c4;
-  font-size: 0.9rem;
-}
-
-@media (max-width: 46rem) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-  }
-
-  .intro .start-year {
-    margin-top: 0.8rem;
-  }
-
-  .world-viewport {
-    min-height: clamp(15rem, 50svh, 30rem);
-  }
+@media (max-width: 52rem) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .world-viewport { height: clamp(18rem, 56svh, 35rem); }
+  .world-caption { display: block; }
+  .world-caption p + p { margin-top: 0.28rem; }
 }
