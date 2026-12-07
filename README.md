@@ -17,4 +17,6 @@ npm run dev
 
 ## GitHub Pages
 
-In den [Pages-Einstellungen](https://github.com/Kevni92/portnew/settings/pages) einmalig unter **Build and deployment → Source** die Option **GitHub Actions** wählen. Der CI-Workflow veröffentlicht erfolgreiche Builds von `main`. Falls der erste Lauf schon vor der Aktivierung fehlgeschlagen ist, den fehlgeschlagenen Deploy-Job in GitHub Actions erneut ausführen.
+Die aktuelle Weltkarte ist auf [GitHub Pages](https://kevni92.github.io/portnew/) erreichbar.
+
+Für ein neues Repository lässt sich die Veröffentlichung in den [Pages-Einstellungen](https://github.com/Kevni92/portnew/settings/pages) einmalig unter **Build and deployment → Source** mit der Option **GitHub Actions** aktivieren. Der CI-Workflow veröffentlicht erfolgreiche Builds von `main`. Falls der erste Lauf schon vor der Aktivierung fehlgeschlagen ist, den fehlgeschlagenen Deploy-Job in GitHub Actions erneut ausführen.
