@@ -12,11 +12,13 @@ Zeile = Mechanik, die ihren Eingang aus einer anderen Mechanik bezieht oder dere
 | FIN Konten/Ledger | MKT, SHIP, PROD, WARE, POP, NPC, ROUTE | Kassen, Kostenbasis, Ereignisse → alle zahlenden Akteure, STAT | P02 Grundvertrag |
 | POP Bevölkerung | GEO, MKT Versorgung/Preise, FIN Einkommen, PROD Jobs, historische Ereignisse, CLK | Arbeitskräfte, Nachfrage, Wachstum → MKT, PROD, NPC | P02 statisch; P04 dynamisch offen |
 | PROD Produktion/Bau | GEO Eignung, POP Arbeit, MKT/WARE Inputs, FIN, CLK | Outputs, Arbeitsplätze, Kapitalbindung → MKT, POP, WARE, STAT | P04 offen |
-| NAV Navigation/Wind | GEO Wasserzugang, CLK/Saison, SHIP Eigenschaften | Strecke, ETA, Erreichbarkeit → SHIP, NPC, ROUTE, UI | P03 spezifiziert; ersetzt P02 feste Überfahrten |
+| NAV Navigation/Wind | GEO Wasserzugang, CLK/Saison, SHIP Eigenschaften, OBS lokales Wissen, WX tatsächlicher Wind nur für Bewegung | Strecke, prognostizierte ETA, Erreichbarkeit → SHIP, NPC, ROUTE, UI | P03 spezifiziert; ersetzt P02 feste Überfahrten |
+| WX Wetterwelt | GEO, CLK, separater deterministischer Wetter-RNG | tatsächlicher lokaler Wind/Sicht/Wetter → physische Fahrt und OBS, nicht direkt an Entscheider | P03 spezifiziert |
+| OBS Beobachtung/Wissen | GEO Gelände, WX lokal, SHIP Ausguck/Mast/Ort, CLK | autorisierte Wetter-/Kontaktmeldungen → NAV, NPC, ROUTE, UI, SAVE | P03 spezifiziert |
 | SHIP Schiffe/Flotten | NAV, FIN, MKT/WARE Fracht, POP ggf. Besatzung | Standort, Kapazität, Kosten, Ankünfte → MKT, ROUTE, NPC, STAT | P02 Grundzustand; P03 Flotten/Betrieb spezifiziert |
 | WARE Lager/Reservierung | MKT/PROD/SHIP/ROUTE, FIN, Kapazität | physisch/frei/reserviert/in Transit, Kostenbasis → MKT, PROD, ROUTE, NPC | P02 Schiffsfracht; P03 direkter Transfer; Landlager P04/P06 offen |
-| NPC Händler/Bau | MKT Quotes, POP/PROD, NAV ETA, SHIP/WARE, FIN, CLK | gleiche Befehle wie Spieler, Transitprognose → MKT, PROD, WARE, STAT | P05 offen |
-| ROUTE Automatisierung | MKT, NAV, SHIP, WARE, FIN, CLK | geordnete Befehle/Fehler/Route-ID → dieselben Systeme, STAT | P06 offen |
+| NPC Händler/Bau | MKT Quotes, POP/PROD, NAV prognostizierte ETA, OBS eigenes Wissen, SHIP/WARE, FIN, CLK | gleiche Befehle wie Spieler, Transitprognose → MKT, PROD, WARE, STAT | P05 offen |
+| ROUTE Automatisierung | MKT, NAV, OBS eigenes Wissen, SHIP, WARE, FIN, CLK | geordnete Befehle/Fehler/Route-ID → dieselben Systeme, STAT | P06 offen |
 | STAT Statistik/Progression | FIN Ledger, MKT Historie, SHIP/WARE Vermögen, PROD, ROUTE | lesbare Kennzahlen/Meilensteine → UI/Spieler | P02 minimal; P06 offen |
 | UI Interaktion | Snapshots/Quotes/Fehler aller Systeme | validierte Befehle → zuständige Mechanik, keine direkten Bestandsänderungen | P02 Handelsablauf; weitere Phasen offen |
 | SAVE Persistenz | kompletter Zustand, Regel-/Schemaversion, RNG, CLK | wiederhergestellter Zustand → alle Systeme | P07 offen |
@@ -40,11 +42,16 @@ Zeile = Mechanik, die ihren Eingang aus einer anderen Mechanik bezieht oder dere
 | C14 Betriebsbudget | SHIP/FIN/Hafendienst | MKT, NPC, ROUTE, STAT, SAVE | freies/gebundenes Geld, Proviant kg/Kostenbasis, erwartete und tatsächliche Ausgaben, Notverbindlichkeit | keine Doppelbuchung oder versteckter Kredit; P04 ersetzt exogenen Dienst |
 | C15 Flotten-/Werftvertrag | SHIP/WARE/FIN | MKT, NPC, ROUTE, STAT, SAVE | Mitglieds-IDs, individuelle Kapazitäten und Kostenbasis, gemeinsame Position, Werftangebot/Preis, Reparaturfrist | ein Schiff höchstens eine Flotte; atomare Umladung, Eigentumswechsel am Werfthafen; P04 Produktionswerft |
 
+| C16 Beobachtung | OBS (WX/GEO/SHIP/CLK) | NAV, NPC, ROUTE, UI, SAVE | lokaler autorisierter Wissenssnapshot: Zeit, Quelle, Sichtstufe, beobachtete Werte, veraltete Meldungen | kein Truth-Snapshot, kein fremder Livekontakt außerhalb Sicht, lokale Taktik; R-11 |
+| C17 Wetterphysik | WX | SHIP, OBS, SAVE | tatsächlicher lokaler Wind/Phänomene je Stunde, Wetter-RNG und Systeme intern | tatsächliche Werte nur physische Auswertung/Beobachtung, keine direkte Planung; Sturm wirkt auf Tempo/Verschleiß |
+
 ## Wesentliche Rückkopplungen
 - **Versorgungszyklus:** POP → Bedarf/T → MKT Preise/Fehlmengen → verfügbare Versorgung und Kaufkraft → POP (P04). P02 bleibt Bevölkerung konstant, Bedarf/Ziel fest; P04 definiert Zeitverzögerung und Grenzen.
 - **Produktionszyklus:** MKT Knappheit → Investition durch Spieler/NPC → PROD Bau/Jobs → Outputs → MKT Angebot/Preis → FIN Gewinn → Investitionsentscheidung. P04/P05 müssen Produktions-, Arbeits- und Finanzierungslimits zusammen behandeln.
 - **Logistikzyklus:** MKT Preisunterschied → NAV/SHIP ETA und Kosten → Route/NPC Entscheidung → Fracht unterwegs → Ankunft → MKT Preisänderung → neue Entscheidung. Transit ist kein Lagerbestand.
 - **Wachstumszyklus:** FIN Gewinn → weitere Schiffe/Lager/Produktion → Kapazität und Konkurrenz → niedrigere Margen/mehr Absatz → FIN. Progression entsteht aus Kapital/Risiko/Logistik, nicht aus kostenlosen Level-Belohnungen.
+
+- **Wetter-/Wissenszyklus:** WX lokale physische Wirkung → SHIP Fahrt/Verbrauch → OBS aus neuer Position → NAV lokale taktische Reaktion → SHIP nächster Tick. Kein Rückgriff auf versteckte künftige Wetterfelder.
 
 ## Impact-Matrix für Designreviews
 Bei Änderung einer Zeile zuerst alle direkt betroffenen Kanten lesen, dann auch deren Empfänger und Rückkopplungen. Jede neue Mechanik ergänzt hier ihre ID und mindestens einen Übergabevertrag oder benennt explizit, warum kein neuer Vertrag nötig ist. Für indirekte Abhängigkeiten kann 'unverändert, weil ...' mit Begründung ausreichen. Für offene zukünftige Mechaniken wird ein Schnittstellenbedarf/Blocker festgehalten; eine offene Kante darf nicht als vollständig validiert gelten.

@@ -23,4 +23,8 @@ Stand v0.1 · laufend ergänzen, nicht überschreiben ohne nachvollziehbaren Än
 | D018 | P03-Übergang | Begrenzter Markt für fertige Schiffe mit fester exogener Nachlieferung, Kauf am Werfthafen (auch fern beauftragbar), Reparaturdienst; P04 ersetzt Produktion/Dienste. | SHIP/FIN/PROD/POP; B-08, S14 |
 | D019 | P03-Startwert | Kein unmittelbarer gewinnbringender Schiffs-Rückverkauf; Kaufpreis, laufende Kosten und Reichweite sind vorläufige Balancewerte, P05/P06 müssen Progression empirisch prüfen. | FIN/STAT/SHIP; B-07/B-08, S12/S14 |
 
+| D020 | geltend (Nutzeranforderung) | Kein globales Live-Wetter oder Fremdschiffswissen. Mast-/Ausguckhöhe, Erdkrümmung, meteorologische Sicht, Informationsstufen und veraltete Beobachtungen. | OBS/WX/NAV/NPC/ROUTE/UI/SAVE; R-11, C16, S16/S17 |
+| D021 | P03-Startwert | Dynamische wandernde, saisonal/regionabhängige Sturmgebiete und Nebel; reale lokale Auswirkungen auf Tempo, Verschleiß, Kosten/ETA. Wetterdaten vollständig getrennt vom Wissen. | WX/SHIP/FIN; B-09, C17, S18/S19 |
+| D022 | P03-Startwert | Globale Klimamittel und eigene Unternehmensmeldungen als Komfort; taktische Autopiloten nur mit lokalem Wissen ihres Verbands. Lokale Wetterumfahrung mit Schwelle/Cooldown, kein Hellsehen. P02-Marktinfos unverändert. | NAV/NPC/ROUTE/OBS; R-11, S17/S18 |
+
 P02-Startwerte sind dokumentierte Designannahmen des ersten Prototyps, nicht ausdrücklich einzeln vom Nutzer abgenommene Zahlen. Änderungen mit Einfluss auf mehrere Systeme erhalten eine neue D-ID; alte Entscheidung als ersetzt markieren und neue ID verlinken. Jede neue Entscheidung nennt Grund, Alternativen bei wesentlicher Tragweite, betroffene R-/C-/S-IDs und Folgeaufgaben.

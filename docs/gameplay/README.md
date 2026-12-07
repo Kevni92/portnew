@@ -4,8 +4,8 @@ Diese Dokumente ergänzen die Spielvision in [GAME_DESIGN.md](../GAME_DESIGN.md)
 
 ## Gemeinsame verbindliche Designgrundlagen
 Vor jeder Mechanikänderung lesen und im selben PR bei Bedarf aktualisieren:
-- [SIMULATION_RULES.md](SIMULATION_RULES.md): Invarianten R-01–R-10.
-- [MECHANIC_DEPENDENCIES.md](MECHANIC_DEPENDENCIES.md): gerichtete Abhängigkeiten, Übergabeverträge C01–C15, Rückkopplungen.
+- [SIMULATION_RULES.md](SIMULATION_RULES.md): Invarianten R-01–R-11.
+- [MECHANIC_DEPENDENCIES.md](MECHANIC_DEPENDENCIES.md): gerichtete Abhängigkeiten, Übergabeverträge C01–C17, Rückkopplungen.
 - [BALANCING.md](BALANCING.md): zentrale Parameter, Einheiten und Startwerte.
 - [DESIGN_PROCESS.md](DESIGN_PROCESS.md): Reifegrade, verpflichtender Designreview, PR-Checkliste.
 - [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md): geltende, temporäre und offene Entscheidungen.
@@ -25,6 +25,7 @@ Vor jeder Mechanikänderung lesen und im selben PR bei Bedarf aktualisieren:
 | P02 | [Spielstart, Handel, Bedienung und Abnahme](P02_PLAYER_FLOW.md) | Spezifiziert v0.1 |
 | P03 | [Seefahrt, Wind, Navigation und Bedienung](P03_NAVIGATION.md) | Spezifiziert v0.1 |
 | P03 | [Schiffe, Flotten, Versorgung, Betrieb und Werften](P03_FLEETS.md) | Spezifiziert v0.1 |
+| P03 | [Sichtweite, begrenztes Wissen und dynamisches Wetter](P03_VISIBILITY_WEATHER.md) | Spezifiziert v0.1; ausdrückliche Nutzeranforderung |
 | P04 | Produktion, Bau, Bevölkerung, Arbeitskräfte, regionale Entwicklung | Entwurf ausstehend |
 | P05 | Händler-NPCs, Konkurrenz, Wirtschaftsstabilität, Hinterland | Entwurf ausstehend |
 | P06 | Automatisierte Routen, Lager, Unternehmen, Progression, Statistik | Entwurf ausstehend |
