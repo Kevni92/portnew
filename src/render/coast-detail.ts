@@ -1,3 +1,4 @@
+import { clipRing } from './clip-ring';
 import type { GeoBounds } from './map-view';
 
 const tileDegrees = 10;
@@ -117,7 +118,7 @@ export function paintCoast(layers: CoastLayers, context: CanvasRenderingContext2
           for (let ring = 0; ring < ringCount; ring += 1) {
             const count = bytes.getUint32(offset, true);
             offset += 4;
-            const points: [number, number, boolean][] = [];
+            let points: [number, number, boolean][] = [];
             for (let point = 0; point < count; point += 1) {
               const lon = westEdge + (wide ? read24(bytes, offset) : bytes.getUint16(offset, true)) * unit;
               const lat = southEdge + (wide ? read24(bytes, offset + stride) : bytes.getUint16(offset + stride, true)) * unit;
@@ -129,6 +130,7 @@ export function paintCoast(layers: CoastLayers, context: CanvasRenderingContext2
                 || lat <= southEdge + unit || lat >= southEdge + tileDegrees - unit;
               points.push([x, y, boundary]);
             }
+            points = clipRing(points, width, height);
             if (points.length === 0) continue;
             path.moveTo(points[0]![0], points[0]![1]);
             for (let point = 1; point < points.length; point += 1) {

@@ -15,3 +15,5 @@ Die Weltkarte ist auf [GitHub Pages](https://kevni92.github.io/portnew/) veröff
 Die Darstellung historischer Landstraßen wurde entfernt. Handel und Navigation konzentrieren sich auf Seewege und Flüsse. Die Berechnung der Küsten- und Flussmaske läuft im Hintergrund; visuelle und Performance-Abnahme im WebGL-Browser steht noch aus.
 
 Als Nächstes folgt [P02](https://github.com/Kevni92/portnew/issues/3) mit Simulationskern, Spieluhr und manuellem Handel.
+
+Die Detailwartezeit wurde weiter bearbeitet: Küsten außerhalb des Ausschnitts werden vor dem Zeichnen beschnitten, kommende Detaildateien vorab geladen und fertige Zwischenstände beim Zoomen angezeigt. Playwright/Chromium mit Software-WebGL: Schiffsansicht und acht schnelle Zoomschritte ohne JavaScriptfehler geprüft. Isolierter Nahzoom-Maskentest: zuvor ca. 680 ms, danach 270–475 ms; UI-Gesamtzeiten lagen in beiden Versionen bei etwa 1–1,6 s und belegen noch keine Beschleunigung der gesamten Darstellung.
