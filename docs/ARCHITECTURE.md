@@ -16,3 +16,11 @@ Schnelle Kern-Tests: atomare Handelsbuchung, Grenzwerte/Preisreaktion, determini
 Küstendetails werden vor dem Rasterisieren auf den Maskenausschnitt beschnitten. Fertige Worker-Ergebnisse erscheinen auch während weiterer Zoomaufträge; die sequenzielle Warteschlange verhindert, dass ein älteres Ergebnis einen bereits neueren Stand überschreibt. Detailpakete werden ab regionaler Ansicht im Hintergrund vorab geladen.
 
 Browserprüfung: `PORTNEW_PLAYWRIGHT_MODULE=/pfad/zu/playwright PORTNEW_CHROMIUM_PATH=/pfad/zu/chromium node tools/check-map-browser.cjs` startet Vite und prüft Schiffsansicht, schnelle Zoomschritte und Browserfehler mit Software-WebGL. Chromium und Playwright müssen installiert sein. `tests/browser/mask.html` dient dem isolierten Maskenbenchmark. Zeitmessungen sind rechnerabhängig.
+
+## Umsetzung P02
+
+Der lokale Browseradapter ist der einzige Schreiber des laufenden Spiels. Er verarbeitet Commands synchron und sammelt sichtbare Realzeit in ganzzahligen Simulationsstunden. Die UI liest eine typisierte Nur-Lese-Sicht. Der Laufzeitadapter und die Kalenderanzeige beeinflussen keine Marktregeln. Der Kern unter `src/sim/` bietet `createGame(seed)`, `dispatch(state, command, actorId)`, `advance(state, hours)` und `snapshot(state)`. Der Seed und der RNG-Zustand sind für folgende Phasen serialisiert. P02 setzt die dokumentierten Startbestände ohne Zufallsziehungen.
+
+Marktmengen und Geld laufen in Losen und Cent. Verbrauch und Zufuhr führen getrennte Festkommareste. Das Ledger ordnet Geld- und Warenbewegungen über Buchungs-ID und Spielstunde zu. Die Simulationsdaten enthalten die ausstehende Reise, Handel und Tageshistorie für einen JSON-Roundtrip. P02 läuft als Sitzung im Browser.
+
+`npm run build` und `npm run test:browser` prüfen den gebauten Stand unter `/portnew/`. Playwright erwartet eine installierte Chromium-Version (`npx playwright install chromium` oder `PORTNEW_CHROMIUM_PATH`). Mit `PORTNEW_BROWSER_URL=https://kevni92.github.io/portnew/` läuft derselbe Test gegen die veröffentlichte Version.

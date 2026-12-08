@@ -19,8 +19,17 @@
 
       <header class="masthead">
         <h1>Portnew</h1>
-        <time datetime="1650-01-01">1. Januar 1650</time>
+        <time id="game-date" datetime="1650-01-01T00:00">1. Januar 1650, 00:00</time>
+        <strong id="player-cash">3.000 G</strong>
+        <div class="game-speeds" id="game-speeds" role="group" aria-label="Spielgeschwindigkeit"></div>
       </header>
+
+      <aside class="ship-panel game-surface" aria-label="Eigene Schiffe">
+        <button id="player-ship" type="button"><strong>Fortuna</strong><span id="ship-location">Pinasse · Amsterdam</span></button>
+        <p id="ship-cargo">Ladung 0,0 / 40,0 t</p>
+        <button id="plan-crossing" type="button">Überfahrt planen</button>
+        <p id="crossing-availability" hidden></p>
+      </aside>
 
       <aside class="harbor" aria-label="Hafeninspektor">
         <details id="harbor-panel">
@@ -39,6 +48,7 @@
                 <div><dt>Koordinaten</dt><dd id="port-coordinates"></dd></div>
               </dl>
               <div class="port-actions">
+                <button type="button" id="open-market">Markt ansehen</button>
                 <button type="button" id="focus-port" disabled>Zum Hafen</button>
                 <a id="port-source" target="_blank" rel="noopener noreferrer">Historische Quelle</a>
               </div>
@@ -60,6 +70,79 @@
         <p id="detail-status" role="status" hidden></p>
         <p class="attribution" title="Heutige physische Küstenlinien als Näherung für 1650">Natural Earth · NOAA ETOPO · NASA · GSHHG</p>
       </div>
+      <section class="game-journal game-surface" aria-label="Letzte Spielereignisse">
+        <p id="game-event" role="status">Die Fortuna liegt in Amsterdam. Die Spieluhr ist pausiert.</p>
+        <details><summary>Logbuch</summary><ol id="game-log"></ol></details>
+      </section>
+
+      <dialog id="market-dialog" class="game-dialog" aria-labelledby="market-title">
+        <header class="dialog-heading">
+          <h2 id="market-title">Markt</h2>
+          <button type="button" data-close-dialog>Schließen</button>
+        </header>
+        <p id="market-access"></p>
+        <div class="game-fields">
+          <label>Waren anzeigen
+            <select id="goods-filter"><option value="all">Alle Waren</option><option value="cargo">An Bord</option><option value="scarce">Knapp</option></select>
+          </label>
+          <label>Sortieren nach
+            <select id="goods-sort"><option value="name">Name</option><option value="buy">Kaufpreis</option><option value="sell">Verkaufspreis</option><option value="coverage">Reichweite</option></select>
+          </label>
+        </div>
+        <div class="market-table" tabindex="0" role="region" aria-label="Waren und Marktpreise">
+          <table>
+            <thead><tr><th scope="col">Ware</th><th scope="col">Hafenbestand</th><th scope="col">An Bord</th><th scope="col">Kauf / 100 kg</th><th scope="col">Verkauf / 100 kg</th><th scope="col">Reichweite</th></tr></thead>
+            <tbody id="market-goods"></tbody>
+          </table>
+        </div>
+
+        <section class="trade-panel" aria-labelledby="trade-title">
+          <h3 id="trade-title">Tuch</h3>
+          <div class="game-fields">
+            <label>Aktion
+              <select id="trade-side"><option value="buy">Kaufen</option><option value="sell">Verkaufen</option></select>
+            </label>
+            <label>Menge in t
+              <input id="trade-amount" type="text" inputmode="decimal" value="0,1" autocomplete="off" />
+            </label>
+            <button type="button" id="trade-max">Max</button>
+          </div>
+          <p id="trade-limit"></p>
+          <p id="trade-quote"></p>
+          <button type="button" id="trade-confirm" aria-describedby="trade-quote" disabled>Kaufen</button>
+          <p id="trade-message" role="status"></p>
+        </section>
+
+        <details class="market-extra" id="comparison-panel"><summary>Preisvergleich für Überfahrt</summary>
+          <label>Zielhafen <select id="comparison-port"></select></label>
+          <p id="comparison-result"></p>
+        </details>
+        <details class="market-extra" id="history-panel"><summary>Marktverlauf</summary>
+          <label>Zeitraum <select id="market-period"><option value="7">7 Tage</option><option value="30">30 Tage</option></select></label>
+          <p id="history-summary"></p>
+          <canvas id="history-chart" width="640" height="152" aria-hidden="true" hidden></canvas>
+          <details id="history-values" hidden><summary>Tageswerte</summary>
+            <div class="market-table"><table>
+              <thead><tr><th scope="col">Tag</th><th scope="col">Bestand</th><th scope="col">Kauf / 100 kg</th><th scope="col">Verkauf / 100 kg</th><th scope="col">Fehlmenge</th></tr></thead>
+              <tbody id="history-rows"></tbody>
+            </table></div>
+          </details>
+        </details>
+        <details class="market-extra" id="finance-panel"><summary>Finanzen und Frachtwert</summary><dl id="game-finances"></dl></details>
+      </dialog>
+
+      <dialog id="crossing-dialog" class="game-dialog crossing-dialog" aria-labelledby="crossing-title">
+        <header class="dialog-heading">
+          <h2 id="crossing-title">Vereinfachte Überfahrt (P02)</h2>
+          <button type="button" data-close-dialog>Schließen</button>
+        </header>
+        <label>Zielhafen <select id="crossing-port"></select></label>
+        <p id="crossing-summary"></p>
+        <p id="crossing-pause">Die Spieluhr ist pausiert. Wähle nach der Abfahrt eine Geschwindigkeit.</p>
+        <button id="confirm-crossing" type="button">Abfahrt bestätigen</button>
+        <p id="crossing-message" role="status"></p>
+      </dialog>
+
       <p class="visually-hidden" id="map-guide">Mit Maus, Touch oder Pfeiltasten bewegen. Mit Mausrad, zwei Fingern oder Plus und Minus zoomen. Mit Pos1 zur Übersicht.</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
