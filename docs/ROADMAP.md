@@ -6,7 +6,7 @@ Jeweils erstes nicht abgeschlossenes Paket mit erfüllten Abhängigkeiten bearbe
 |---|---|---|---|
 | P00 | #1 | Projektfundament, Vite/TS/Three, CI, Pages | Abgeschlossen. GitHub Pages ist veröffentlicht. |
 | P01 | #2 | Globus, Relief, historische Hafenwelt | Abgeschlossen. Im Browser geprüft und auf Pages veröffentlicht. |
-| P02 | #3 | Uhr, Sim-Kern, Preise, manueller Handel | offen |
+| P02 | #3 | Uhr, Sim-Kern, Preise, manueller Handel | Abgeschlossen. [Abnahme in PR #24](https://github.com/Kevni92/portnew/pull/24). |
 | P03 | #4 | Navigation, Wind, Flotten | offen |
 | P04 | #5 | Produktion, Bevölkerung, Kolonialökonomie | offen |
 | P05 | #6 | NPC-Wirtschaft und Stabilität | offen |

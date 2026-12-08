@@ -166,3 +166,88 @@ button:disabled { opacity: 0.45; cursor: default; }
 }
 
 #world-sky { pointer-events: none; }
+
+.game-surface, .game-dialog {
+  color: #eee6d4;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+}
+.masthead { align-items: center; gap: 0.4rem 0.75rem; flex-wrap: wrap; }
+#player-cash { color: #f3ead5; font-size: 0.88rem; white-space: nowrap; }
+.game-speeds { display: flex; gap: 0.2rem; }
+.game-speeds button, .ship-panel button, .game-dialog button, .game-dialog select, .game-dialog input {
+  border: 1px solid var(--line);
+  background: #132a30;
+  border-radius: 0.35rem;
+  color: #eee6d4;
+  padding: 0.35rem 0.55rem;
+  font: inherit;
+}
+.game-speeds button, .ship-panel button, .game-dialog button { cursor: pointer; }
+.game-speeds button, .ship-panel button { font-size: 0.8rem; }
+.game-speeds button[aria-pressed="true"], .market-table button[aria-pressed="true"], #trade-confirm:not(:disabled),
+#confirm-crossing:not(:disabled) { color: #192527; background: #efd39c; border-color: #f4dfb6; }
+.game-speeds button:focus-visible, .game-dialog button:focus-visible { outline-offset: 2px; }
+.ship-panel, .game-journal { position: absolute; z-index: 2; left: var(--safe-left); padding: 0.55rem; font-size: 0.82rem; }
+.ship-panel { top: calc(var(--safe-top) + 4.15rem); width: min(14rem, calc(100vw - 2 * var(--safe-left))); }
+.ship-panel p, .game-journal p { margin: 0.35rem 0; }
+#player-ship { display: grid; width: 100%; gap: 0.15rem; text-align: left; }
+#ship-location, #crossing-availability { color: var(--muted); }
+.game-journal { bottom: calc(var(--safe-bottom) + 4.65rem); max-width: min(26rem, 55vw); }
+.game-journal ol { max-height: 7rem; overflow: auto; margin: 0.3rem 0; padding-left: 1.4rem; }
+.game-journal summary, .market-extra > summary { cursor: pointer; color: var(--brass); }
+
+.game-dialog {
+  width: min(53rem, calc(100vw - 1.4rem));
+  max-width: none;
+  max-height: calc(100dvh - 1.4rem);
+  margin: auto;
+  padding: clamp(0.7rem, 2.5vw, 1.35rem);
+  overflow: auto;
+  background: #0c2026;
+  box-shadow: 0 1rem 4rem #0009;
+  font-size: 0.88rem;
+}
+.game-dialog::backdrop { background: #04090db8; }
+.crossing-dialog { width: min(31rem, calc(100vw - 1.4rem)); }
+.dialog-heading, .game-fields { display: flex; align-items: center; flex-wrap: wrap; gap: 0.55rem; }
+.dialog-heading { justify-content: space-between; }
+.dialog-heading h2 { margin: 0; font: 400 clamp(1.35rem, 3.2vw, 2rem)/1.1 Georgia, serif; }
+.game-fields { align-items: flex-end; }
+.game-fields label { display: grid; gap: 0.2rem; }
+.game-dialog input { width: 5.5rem; }
+.market-table { overflow: auto; margin: 0.65rem 0; border: 1px solid var(--line); border-radius: 0.35rem; }
+.market-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.market-table th, .market-table td { padding: 0.24rem 0.45rem; border-bottom: 1px solid #53656555; }
+.market-table th { font-weight: normal; color: var(--muted); }
+.market-table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.market-table th:first-child { min-width: 7.5rem; }
+.market-table button { text-align: left; }
+.trade-panel { margin-top: 0.6rem; padding: 0.65rem; background: #142c32; border-radius: 0.35rem; }
+.trade-panel h3 { margin: 0 0 0.5rem; }
+#market-access, #trade-limit { color: var(--muted); }
+#trade-message:empty, #crossing-message:empty { display: none; }
+#trade-message, #crossing-message { color: var(--brass); }
+.market-extra { border-bottom: 1px solid var(--line); padding: 0.6rem 0; }
+.market-extra > summary { margin-bottom: 0.2rem; }
+#history-chart { display: block; width: 100%; height: auto; max-height: 9.5rem; background: #07171c; }
+#game-finances { display: grid; grid-template-columns: 1fr auto; gap: 0.45rem; }
+#game-finances dd { margin: 0; text-align: right; }
+
+@media (max-width: 71rem) and (min-width: 53rem) {
+  .masthead { max-width: calc(100vw - 21rem); }
+  .ship-panel { top: calc(var(--safe-top) + 5.2rem); }
+}
+@media (max-width: 52.99rem) {
+  .masthead { right: var(--safe-right); gap: 0.25rem 0.55rem; }
+  .masthead h1 { font-size: 1.45rem; }
+  .ship-panel { top: calc(var(--safe-top) + 8.15rem); width: min(11rem, calc(100vw - 2 * var(--safe-left))); }
+  .map-controls { top: calc(var(--safe-top) + 4.65rem); }
+  .game-journal { bottom: calc(var(--safe-bottom) + 5.5rem); max-width: min(21rem, 46vw); }
+  .harbor:has(details[open]) ~ .game-journal { z-index: 1; }
+}
+@media (max-height: 33rem) {
+  .game-journal { max-width: 36vw; }
+  .game-journal ol { max-height: 4rem; }
+}

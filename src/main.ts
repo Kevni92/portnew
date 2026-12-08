@@ -2,6 +2,7 @@ import { inlandCorridorFor } from './data/inland-waterways';
 import { historicalPorts } from './data/ports';
 import type { HistoricalPort } from './data/ports';
 import { mountGlobe } from './render/globe';
+import { mountGame } from './ui/game';
 import './ui/styles.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#world-canvas');
@@ -51,8 +52,17 @@ if (canvas && viewport && worldLabels && mapStatus && picker && detail && portSo
   const wideScreen = window.matchMedia('(min-width: 53rem)');
   harborPanel.open = wideScreen.matches;
 
+  const selectMarket = mountGame(id => portById.get(id)?.name ?? id, id => {
+    const port = portById.get(id);
+    if (port) {
+      displayPort(port, 280);
+      harborPanel.open = true;
+    }
+  });
+
   const displayPort = (port: HistoricalPort, spanKm?: number): void => {
     selected = port;
+    selectMarket(port.id);
     picker.value = port.id;
     if (selectedSummary) selectedSummary.textContent = port.name;
     if (title) title.textContent = port.name;
